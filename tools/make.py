@@ -124,6 +124,23 @@ class JavascriptContainer:
         self.run = TextContainer(module_name)
 
 
+def css_folders_with_personal(css_folders) -> list[str]:
+    """
+    Include the personal stylesheet even when a local config.py is stale.
+
+    config/config.py is not in git. It is copied from example_config.py once
+    and then left alone, so an older copy can omit "extra" after the personal
+    rules (including the Nadeshiko and JPDB buttons) land in the repo.
+    """
+    folders = list(css_folders)
+    extra_style = os.path.join(
+        utils.get_root_folder(), "src", "scss", "extra", "style.scss"
+    )
+    if os.path.isfile(extra_style) and "extra" not in folders:
+        folders.append("extra")
+    return folders
+
+
 class Generator:
     """
     handles file generation with jinja2, sass, or just copying
@@ -159,7 +176,9 @@ class Generator:
         self.sass_path = config("sass-path").item()
         self.to_release = to_release
 
-        self.css_folders = config("compile-options", "css-folders").list()
+        self.css_folders = css_folders_with_personal(
+            config("compile-options", "css-folders").list()
+        )
 
         self.data = {
             # helper methods
