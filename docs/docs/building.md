@@ -45,11 +45,13 @@ More info about this is shown later.
 # Building
 
 ## Prerequisites
-- Python 3.10.6 or higher
-    - I recommend [pyenv](https://github.com/pyenv/pyenv) to upgrade your python version
-      if you're running linux. and have a lower version of Python.
+- Python 3.12 or higher
+    - Current Windows CPython 3.13, 3.14, and 3.15 are supported.
+    - Do not install Python from the 3.11.10+ source-only security releases. Those pages no longer include Windows installers.
+    - On Linux, [pyenv](https://github.com/pyenv/pyenv) is a reasonable way to install a newer Python if the system copy is older than 3.12.
 - [sass](https://sass-lang.com/dart-sass) (dart implementation)
     - The dart implementation is required to use the latest features of sass.
+    - `sass` must be on `PATH`. Check with `sass --version`.
 - Anki 2.1.49 or higher (2.1.54+ is highly recommended)
 - Anki-Connect addon
 
@@ -77,6 +79,26 @@ source ./bin/activate
 
 pip3 install -r tools/requirements.txt
 ```
+
+On Windows PowerShell, from the repository root:
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r tools\requirements.txt
+```
+
+Then build and test with that interpreter:
+
+```powershell
+sass --version
+Push-Location tools
+..\.venv\Scripts\python.exe make.py
+..\.venv\Scripts\python.exe -m pytest .\tests
+Pop-Location
+```
+
+`tools/requirements.txt` lists the direct build, test, and docs packages. Pip installs their dependencies. The old 2022 full freeze, including `PyYAML==6.0`, does not install on current Python.
 
 Some additional options with `venv` are shown below.
 
