@@ -23,8 +23,14 @@
 {% include "jp-mining-note/partials/custom_back_buttons.html" %}
 {% endblock %}
 
+{% block card_html_after_scripts %}
+{{ super() }}
+<script>
+{% include "jp-mining-note/partials/custom_back_features.js" %}
+</script>
+{% endblock %}
+
 {% block javascript %}
 {{ super() }}
 {% include "jp-mining-note/main/js/back.js" %}
-{% include "jp-mining-note/partials/custom_back_features.js" %}
 {% endblock %}
