@@ -9,7 +9,6 @@ import os
 import shutil
 import argparse
 from enum import Enum
-from distutils.dir_util import copy_tree
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape, StrictUndefined, TemplateNotFound
 
@@ -262,7 +261,8 @@ class Generator:
 
         elif type == GenerateType.COPY:
             if os.path.isdir(input_file):
-                copy_tree(input_file, output_file)
+                # dirs_exist_ok matches the old distutils.copy_tree update behavior
+                shutil.copytree(input_file, output_file, dirs_exist_ok=True)
             else:
                 shutil.copy(input_file, output_file)
 
