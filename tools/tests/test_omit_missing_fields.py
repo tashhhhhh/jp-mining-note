@@ -40,13 +40,66 @@ def test_omit_missing_fields_drops_only_fields_the_note_does_not_have():
     assert missing == {"FrequenciesStylized", "GoneField"}
     assert "FrequenciesStylized" not in html
     assert "GoneField" not in html
-    assert "absent" not in html
+    assert "absent" in html
     assert "{{Word}}" in html
     assert "{{furigana:WordReading}}" in html
     assert "{{text:Word}}" in html
     assert "{{clickable::Tags}}" in html
     assert "{{#Hint}}" in html
     assert "{{Hint}}" in html
+
+
+NESTED_PA_GRAPHS = """
+{{#PAGraphs}}{{^UtilityDictionaries}}
+  <div class="only-graphs">
+    {{#PAGraphs}}
+      <div class="pa-graphs">{{PAGraphs}}</div>
+    {{/PAGraphs}}
+  </div>
+{{/UtilityDictionaries}}{{/PAGraphs}}{{^PAGraphs}}{{#UtilityDictionaries}}
+  <div class="only-dicts">
+    {{#UtilityDictionaries}}
+      <div class="utility-dicts">{{UtilityDictionaries}}</div>
+    {{/UtilityDictionaries}}
+  </div>
+{{/UtilityDictionaries}}{{/PAGraphs}}{{#PAGraphs}}{{#UtilityDictionaries}}
+  <div class="both">
+    {{#PAGraphs}}<div class="pa-graphs">{{PAGraphs}}</div>{{/PAGraphs}}
+    {{#UtilityDictionaries}}<div class="utility-dicts">{{UtilityDictionaries}}</div>{{/UtilityDictionaries}}
+  </div>
+{{/UtilityDictionaries}}{{/PAGraphs}}
+if ('{{#PAGraphs}}FILLED{{/PAGraphs}}{{#UtilityDictionaries}}FILLED{{/UtilityDictionaries}}') {
+  toggle();
+}
+"""
+
+
+def test_omit_nested_pagraphs_keeps_utility_dictionaries():
+    html, missing = omit_missing_note_fields(
+        NESTED_PA_GRAPHS, {"UtilityDictionaries"}
+    )
+
+    assert missing == {"PAGraphs"}
+    assert "PAGraphs" not in html
+    assert "only-graphs" not in html
+    assert "both" not in html
+    assert "{{UtilityDictionaries}}" in html
+    assert "only-dicts" in html
+    assert "{{#UtilityDictionaries}}FILLED{{/UtilityDictionaries}}" in html
+
+
+def test_omit_nested_pagraphs_on_built_back_template():
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[2].joinpath("jp-mining-note")
+    for name in ("main", "pa_sent", "pa_word", "cloze_deletion"):
+        back = root.joinpath(name, "back.html").read_text(encoding="utf-8")
+        note_fields = referenced_fields(back) - {"PAGraphs"}
+        html, missing = omit_missing_note_fields(back, note_fields)
+
+        assert "PAGraphs" in missing
+        assert "PAGraphs" not in html
+        assert "{{UtilityDictionaries}}" in html
 
 
 def test_omit_missing_fields_leaves_template_alone_when_every_field_exists():

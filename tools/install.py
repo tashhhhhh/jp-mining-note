@@ -72,15 +72,36 @@ def omit_missing_note_fields(html: str, note_fields: set[str]) -> tuple[str, set
 
 
 def _remove_field_references(html: str, field: str) -> str:
+    """
+    Remove one field from nested Anki conditionals.
+
+    {{#Field}} means "show when filled". A missing field is never filled, so
+    that branch is deleted. {{^Field}} means "show when empty". A missing
+    field is always empty, so that branch is kept and only its tags are
+    removed. Innermost blocks are peeled first so an inner {{/Field}} is not
+    mistaken for the close of an outer block.
+    """
     name = re.escape(field)
-    block = re.compile(
-        r"\{\{\s*[#^]\s*" + name + r"\s*\}\}.*?\{\{\s*/\s*" + name + r"\s*\}\}",
+    no_nested = r"(?:(?!\{\{\s*[#^/]\s*" + name + r"\s*\}\}).)*?"
+    positive = re.compile(
+        r"\{\{\s*#\s*" + name + r"\s*\}\}" + no_nested + r"\{\{\s*/\s*" + name + r"\s*\}\}",
+        re.DOTALL,
+    )
+    negative = re.compile(
+        r"\{\{\s*\^\s*"
+        + name
+        + r"\s*\}\}("
+        + no_nested
+        + r")\{\{\s*/\s*"
+        + name
+        + r"\s*\}\}",
         re.DOTALL,
     )
     previous = None
     while previous != html:
         previous = html
-        html = block.sub("", html)
+        html = positive.sub("", html)
+        html = negative.sub(r"\1", html)
     bare = re.compile(r"\{\{\s*(?:[A-Za-z0-9_]+:{1,2})?" + name + r"\s*\}\}")
     return bare.sub("", html)
 
