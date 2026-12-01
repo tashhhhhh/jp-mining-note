@@ -111,6 +111,30 @@ class CardTemplate:
     name: str
     front: str
     back: str
+    add_if_missing: bool = False
+
+
+def partition_card_templates(
+    templates: List[CardTemplate], existing_names: set[str]
+) -> tuple[List[CardTemplate], List[CardTemplate], List[CardTemplate]]:
+    """
+    Split build templates into update, add, and skip.
+
+    Cards already on the note are updated. Cards marked add_if_missing are
+    created when the note does not have them. Every other missing card,
+    including Cloze Deletion, stays off the note.
+    """
+    to_update: List[CardTemplate] = []
+    to_add: List[CardTemplate] = []
+    to_skip: List[CardTemplate] = []
+    for template in templates:
+        if template.name in existing_names:
+            to_update.append(template)
+        elif template.add_if_missing:
+            to_add.append(template)
+        else:
+            to_skip.append(template)
+    return to_update, to_add, to_skip
 
 
 @dataclass(frozen=True)
@@ -243,7 +267,16 @@ class NoteUpdater:
             with open(os.path.join(dir_path, BACK_FILENAME), encoding="utf-8") as back:
                 back_contents = back.read()
 
-            templates.append(CardTemplate(template_name, front_contents, back_contents))
+            templates.append(
+                CardTemplate(
+                    template_name,
+                    front_contents,
+                    back_contents,
+                    add_if_missing=bool(
+                        template_config.get_item_if_exists("add-if-missing", False)
+                    ),
+                )
+            )
 
         return templates
 
@@ -271,29 +304,63 @@ class NoteUpdater:
     def format_styling(self, model: NoteType) -> Dict[str, Any]:
         return {"model": {"name": model.name, "css": model.css}}
 
-    def update(self):
-        model = self.read_model()
-        note_fields = set(invoke("modelFieldNames", modelName=model.name))
-        cleaned_templates = []
+    def _without_missing_fields(
+        self, templates: List[CardTemplate], note_fields: set[str]
+    ) -> tuple[List[CardTemplate], set[str]]:
+        cleaned: List[CardTemplate] = []
         omitted: set[str] = set()
-        for template in model.templates:
+        for template in templates:
             front, missing_front = omit_missing_note_fields(template.front, note_fields)
             back, missing_back = omit_missing_note_fields(template.back, note_fields)
             omitted |= missing_front | missing_back
-            cleaned_templates.append(CardTemplate(template.name, front, back))
+            cleaned.append(
+                CardTemplate(
+                    template.name, front, back, add_if_missing=template.add_if_missing
+                )
+            )
+        return cleaned, omitted
+
+    def update(self):
+        model = self.read_model()
+        existing_names = set(invoke("modelTemplates", modelName=model.name))
+        to_update, to_add, to_skip = partition_card_templates(
+            model.templates, existing_names
+        )
+        note_fields = set(invoke("modelFieldNames", modelName=model.name))
+        to_update, omitted_update = self._without_missing_fields(to_update, note_fields)
+        to_add, omitted_add = self._without_missing_fields(to_add, note_fields)
+        omitted = omitted_update | omitted_add
         if omitted:
             print(
                 "Omitting template fields that are not on this note: "
                 + ", ".join(sorted(omitted))
             )
-        model = NoteType(name=model.name, css=model.css, templates=cleaned_templates)
-        if invoke("updateModelTemplates", **self.format_templates(model)) is None:
-            template_names = [t.name for t in model.templates]
+        if to_skip:
             print(
-                f"Updated {self.note_config('id').item()} templates {template_names} successfully."
+                "Did not add cards that are not on this note: "
+                + ", ".join(template.name for template in to_skip)
             )
+
+        note_id = self.note_config("id").item()
+        if to_update:
+            updated = NoteType(name=model.name, css=model.css, templates=to_update)
+            if invoke("updateModelTemplates", **self.format_templates(updated)) is None:
+                print(
+                    f"Updated {note_id} templates {[t.name for t in to_update]} successfully."
+                )
+        for template in to_add:
+            invoke(
+                "modelTemplateAdd",
+                modelName=model.name,
+                template={
+                    "Name": template.name,
+                    "Front": template.front,
+                    "Back": template.back,
+                },
+            )
+            print(f"Added {note_id} template '{template.name}' successfully.")
         if invoke("updateModelStyling", **self.format_styling(model)) is None:
-            print(f"Updated {self.note_config('id').item()} css successfully.")
+            print(f"Updated {note_id} css successfully.")
 
 
 def b64_decode(contents):

@@ -33,9 +33,11 @@
 {% endcall %}
 
 
+{% if not (note.hide_quick_description is defined and note.hide_quick_description) %}
 {% call IF("QuickDescription") %}
   {{ T("QuickDescription") }}
 {% endcall %}
+{% endif %}
 
   {% if _use_external_links %}
     <div class="glossary__external-links glossary__external-links--float" id="external_links_primary_def_float">
