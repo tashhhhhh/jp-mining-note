@@ -115,7 +115,7 @@ CONFIG = {
         # i.e. the "extra" folder takes priority over base in
         #   `["base", "responsive", "dictionaries" "extra"]`
         # Don't remove "base" unless you know what you're doing.
-        "css-folders": ["base", "responsive", "dictionaries"],
+        "css-folders": ["base", "responsive", "dictionaries", "extra"],
 
 
         # Allows modules that didn't come with the note to be used.

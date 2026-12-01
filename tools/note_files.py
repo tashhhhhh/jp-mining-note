@@ -114,6 +114,8 @@ NOTE_DATA = {
             "_icon_jisho_lightmode.png",
             "_icon_image_black.svg",
             "_icon_image_white.svg",
+            "_jpdb.png",
+            "_nadeshiko.webp",
         ],
         "dynamic": [
             "_editor.css",

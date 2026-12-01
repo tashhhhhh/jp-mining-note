@@ -1,0 +1,44 @@
+<!-- Nadeshiko Button -->
+<span class="nadeshiko-widget">
+  <span class="nadeshiko-word" hidden>{{ T("text:Word") }}</span>
+  <a class="nadeshiko-button" href="#" target="_blank" rel="noopener">
+    <img class="nadeshiko-icon" src="_nadeshiko.webp" alt="">
+    <span>Nadeshiko</span>
+  </a>
+</span>
+<script>
+(() => {
+  const root = document.currentScript.previousElementSibling;
+  const word = root.querySelector(".nadeshiko-word").textContent.trim();
+  const link = root.querySelector(".nadeshiko-button");
+
+  if (word) {
+    link.href = "https://nadeshiko.co/en/search/" + encodeURIComponent(word);
+  } else {
+    link.style.display = "none";
+  }
+})();
+</script>
+
+
+<!-- JPDB Button -->
+<span class="jpdb-widget">
+  <span class="jpdb-sentence" hidden>{{ T("text:Sentence") }}</span>
+  <a class="jpdb-button" href="#" target="_blank" rel="noopener">
+    <img class="jpdb-icon" src="_jpdb.png" alt="">
+    <span>JPDB</span>
+  </a>
+</span>
+<script>
+(() => {
+  const root = document.currentScript.previousElementSibling;
+  const sentence = root.querySelector(".jpdb-sentence").textContent.trim();
+  const link = root.querySelector(".jpdb-button");
+
+  if (sentence) {
+    link.href = "https://jpdb.io/search?q=" + encodeURIComponent(sentence) + "&lang=english#a";
+  } else {
+    link.style.display = "none";
+  }
+})();
+</script>
