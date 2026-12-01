@@ -25,6 +25,11 @@
 
 {% block card_html_after_scripts %}
 {{ super() }}
+<div style="font-weight: bold; color: black">
+  <div id="tags-container">{{ T("clickable:Tags") }}</div>
+  <br><br><br><br><br><br><br>
+</div>
+
 <script>
 {% include "jp-mining-note/partials/custom_back_features.js" %}
 </script>

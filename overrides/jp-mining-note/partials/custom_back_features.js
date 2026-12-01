@@ -29,10 +29,9 @@
 
     /*
      * rt/rp: ruby readings and fallback parentheses.
-     * The other selectors exclude auxiliary AJT/KOTU annotation
-     * content if those add-ons insert it into this sentence.
+     * The remaining selector excludes auxiliary AJT annotation content.
      */
-    var exclude = "rt, rp, .ajt__info_popup, visual";
+    var exclude = "rt, rp, .ajt__info_popup";
     var pieces = [];
 
     for (var i = 0; i < selection.rangeCount; i++) {

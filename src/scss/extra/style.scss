@@ -24,6 +24,11 @@ html {
   font-size: 20px;
 }
 
+/* Match the exported font size for the user's Frequent Mixups field. */
+.glossary-text--frequent-mixups {
+  font-size: 24px;
+}
+
 .nadeshiko-button {
   --button-bg: #2A2A2A;
   --button-bg-hover: #2F2F2F;
