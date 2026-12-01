@@ -7,6 +7,7 @@ updateModelTemplates
 """
 
 import os
+import re
 import base64
 import argparse
 import datetime
@@ -25,6 +26,63 @@ FRONT_FILENAME = "front.html"
 BACK_FILENAME = "back.html"
 CSS_FILENAME = "style.css"
 TIME_FORMAT = "%Y-%m-%d-%H-%M-%S"
+
+# Anki accepts these in templates even when they are not note fields.
+ANKI_SPECIAL_FIELDS = frozenset(
+    {
+        "Card",
+        "CardFlag",
+        "Deck",
+        "FrontSide",
+        "Subdeck",
+        "Tags",
+        "Type",
+    }
+)
+
+# {{Field}}, {{#Field}}, {{^Field}}, {{/Field}}, {{filter:Field}}, {{filter::Field}}
+_FIELD_REF = re.compile(
+    r"\{\{\s*([#/^]?)\s*(?:[A-Za-z0-9_]+:{1,2})?([A-Za-z0-9_]+)\s*\}\}"
+)
+
+
+def referenced_fields(html: str) -> set[str]:
+    return {match.group(2) for match in _FIELD_REF.finditer(html)}
+
+
+def omit_missing_note_fields(html: str, note_fields: set[str]) -> tuple[str, set[str]]:
+    """
+    Drop template references to fields that are not on the installed note.
+
+    Anki refuses updateModelTemplates when a card template names a field the
+    note type does not have. Fields the note has moved past stay off the note;
+    the template follows the note.
+    """
+    missing = referenced_fields(html) - (set(note_fields) | set(ANKI_SPECIAL_FIELDS))
+    for field in sorted(missing):
+        html = _remove_field_references(html, field)
+
+    leftover = referenced_fields(html) & missing
+    if leftover:
+        raise Exception(
+            "Could not remove missing fields from the card template: "
+            + ", ".join(sorted(leftover))
+        )
+    return html, missing
+
+
+def _remove_field_references(html: str, field: str) -> str:
+    name = re.escape(field)
+    block = re.compile(
+        r"\{\{\s*[#^]\s*" + name + r"\s*\}\}.*?\{\{\s*/\s*" + name + r"\s*\}\}",
+        re.DOTALL,
+    )
+    previous = None
+    while previous != html:
+        previous = html
+        html = block.sub("", html)
+    bare = re.compile(r"\{\{\s*(?:[A-Za-z0-9_]+:{1,2})?" + name + r"\s*\}\}")
+    return bare.sub("", html)
 
 
 @dataclass(frozen=True)
@@ -194,6 +252,20 @@ class NoteUpdater:
 
     def update(self):
         model = self.read_model()
+        note_fields = set(invoke("modelFieldNames", modelName=model.name))
+        cleaned_templates = []
+        omitted: set[str] = set()
+        for template in model.templates:
+            front, missing_front = omit_missing_note_fields(template.front, note_fields)
+            back, missing_back = omit_missing_note_fields(template.back, note_fields)
+            omitted |= missing_front | missing_back
+            cleaned_templates.append(CardTemplate(template.name, front, back))
+        if omitted:
+            print(
+                "Omitting template fields that are not on this note: "
+                + ", ".join(sorted(omitted))
+            )
+        model = NoteType(name=model.name, css=model.css, templates=cleaned_templates)
         if invoke("updateModelTemplates", **self.format_templates(model)) is None:
             template_names = [t.name for t in model.templates]
             print(

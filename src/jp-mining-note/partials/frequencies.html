@@ -1,6 +1,3 @@
-<div class="frequencies">
-  {% call IF("FrequenciesStylized") %}
-    {{ T("FrequenciesStylized") }}
-  {% endcall %}
-</div>
+{# FrequenciesStylized is not on this note type. Do not emit it.
+   Anki rejects a template that references a missing field. #}
 
