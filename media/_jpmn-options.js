@@ -258,7 +258,7 @@ var JPMNOpts = (function (my) {
           //  See here for more details:
           //  https://aquafina-water-bottle.github.io/jp-mining-note/autopa/#colored-pitch-accent
           "colored-pitch-accent": {
-            "enabled": false,
+            "enabled": true,
 
             // Word reading
             "color-reading": true,
