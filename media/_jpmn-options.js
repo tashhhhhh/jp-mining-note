@@ -260,7 +260,9 @@ var JPMNOpts = (function (my) {
             "enabled": true,
             "part-of-speech": [
               "Ichidan verb",
-              "Godan verb"
+              "Godan verb",
+              "Ichidan verbGodan verb,",
+              "Ichidan verbGodan verb"
             ]
           },
 

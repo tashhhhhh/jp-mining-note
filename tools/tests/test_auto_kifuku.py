@@ -8,7 +8,12 @@ from tools.install import field_index_to_add
 ROOT = Path(__file__).resolve().parents[2]
 KIFUKU_JS = ROOT / "src" / "modules" / "auto-pitch-accent" / "kifuku.js"
 
-DEFAULT_PATTERNS = ["Ichidan verb", "Godan verb"]
+DEFAULT_PATTERNS = [
+    "Ichidan verb",
+    "Godan verb",
+    "Ichidan verbGodan verb,",
+    "Ichidan verbGodan verb",
+]
 
 
 def decide(pos, reading, is_verb="", part_of_speech="", patterns=None, pitch_mora_count=None):
@@ -113,6 +118,22 @@ def test_a_longer_word_that_only_shares_a_prefix_does_not_qualify():
     result = decide(2, "たべる", part_of_speech="Godan verbal noun")
 
     assert result["auto"] is False
+
+
+def test_concatenated_dictionary_verb_labels_qualify():
+    joined = "Ichidan verbGodan verb"
+    with_comma = "Ichidan verbGodan verb,"
+
+    assert decide(2, "たべる", part_of_speech=joined)["auto"] is True
+    assert decide(2, "たべる", part_of_speech=with_comma)["auto"] is True
+
+
+def test_default_part_of_speech_lists_the_concatenated_labels():
+    text = (ROOT / "config" / "jpmn_opts.jsonc").read_text(encoding="utf-8")
+    lines = [line.strip().removesuffix(",") for line in text.splitlines()]
+
+    assert '"Ichidan verbGodan verb,"' in lines
+    assert '"Ichidan verbGodan verb"' in lines
 
 
 def test_configured_strings_can_add_another_part_of_speech():
