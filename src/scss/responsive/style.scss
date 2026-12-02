@@ -218,9 +218,10 @@
   //}
 
 
-  // moves play buttons to left ONLY if picture field exists
+  // A picture adds this class. On a narrow screen the picture is pinned
+  // to the corner, so the buttons stay centered under the word.
   .dh-left__audio-buttons--left {
-    text-align: left;
+    text-align: center;
   }
 
   // removes scrollbar
