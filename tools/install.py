@@ -406,6 +406,22 @@ def b64_encode(contents):
     return base64.b64encode(contents).decode("utf-8")
 
 
+def media_is_current(existing_b64, new_b64: str) -> bool:
+    """
+    True when Anki already stores these exact bytes.
+    """
+    if not existing_b64:
+        return False
+    return existing_b64 == new_b64
+
+
+def options_left_in_place_message(file_name: str) -> str:
+    return (
+        f"Leaving '{file_name}' in Anki's media folder.\n"
+        "This file keeps your runtime options, so it is replaced only with --install-options."
+    )
+
+
 class MediaInstaller:
     """
     updates (and backs up, if specified) arbitrary media files
@@ -449,8 +465,18 @@ class MediaInstaller:
         }
 
     def send_media(self, media: MediaFile):
-        if invoke("storeMediaFile", **self.format_media(media)) == media.name:
-            print(f"Updated '{media.name}' media file successfully.")
+        # Anki will not reuse a media filename that is already taken. It stores
+        # the new bytes under another name, and the card keeps reading the old
+        # file. Delete the old name before writing the new bytes.
+        if self.media_exists(media.name):
+            invoke("deleteMediaFile", filename=media.name)
+        stored = invoke("storeMediaFile", **self.format_media(media))
+        if stored != media.name:
+            raise Exception(
+                f"Anki did not replace '{media.name}'. "
+                f"The new copy was stored as {stored!r}, so the card still reads the old file."
+            )
+        print(f"Updated '{media.name}' media file successfully.")
 
     def media_exists(self, file_name: str):
         return bool(invoke("getMediaFilesNames", pattern=file_name))
@@ -460,14 +486,17 @@ class MediaInstaller:
             self.install(file, **kwargs)
 
     def install(self, file_name: str, static=False, backup=False):
-        if static:
-            # only adds if the media file doesn't already exist
-            if self.media_exists(file_name):
-                return
-        if backup and self.media_exists(file_name):
+        # Fonts and icons used to be skipped once the name existed, so a changed
+        # file in the repository never replaced the collection copy.
+        # `static` still selects the repository media folder rather than the build.
+        media = self.get_media_file(file_name, static=static)
+        existing = invoke("retrieveMediaFile", filename=file_name)
+        if media_is_current(existing, media.contents):
+            print(f"'{file_name}' already matches Anki's media folder.")
+            return
+        if backup and existing:
             self.backup(file_name)
 
-        media = self.get_media_file(file_name, static=static)
         self.send_media(media)
 
 
@@ -542,6 +571,8 @@ def main(args=None):
         for option_file in note_config("media-install", "options").list():
             if args.install_options or not media_installer.media_exists(option_file):
                 media_installer.install(option_file, static=False, backup=backup)
+            else:
+                print(options_left_in_place_message(option_file))
 
     else:
         print(f"Installing {model_name}...")
