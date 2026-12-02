@@ -56,6 +56,33 @@ def ensure_from_build_exists(search_folder: str, note_id: str) -> None:
     print(missing_from_build_message(css_path), file=sys.stderr)
     raise SystemExit(1)
 
+
+VERB_FIELD = "isVerb"
+
+
+def field_index_to_add(existing_fields: list[str], field_name: str) -> int | None:
+    """
+    Append a field that the note does not have yet.
+    None means the field is already on the note.
+    """
+    if field_name in existing_fields:
+        return None
+    return len(existing_fields)
+
+
+def ensure_model_field(model_name: str, field_name: str) -> None:
+    existing = invoke("modelFieldNames", modelName=model_name)
+    index = field_index_to_add(existing, field_name)
+    if index is None:
+        return
+    invoke(
+        "modelFieldAdd",
+        modelName=model_name,
+        fieldName=field_name,
+        index=index,
+    )
+    print(f"Added field `{field_name}` to {model_name}.")
+
 # Anki accepts these in templates even when they are not note fields.
 ANKI_SPECIAL_FIELDS = frozenset(
     {
@@ -537,6 +564,7 @@ def main(args=None):
 
 
         print(f"Updating {model_name}...")
+        ensure_model_field(model_name, VERB_FIELD)
         note_updater.update()
 
         for option_file in note_config("media-install", "options").list():

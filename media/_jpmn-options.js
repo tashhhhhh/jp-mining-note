@@ -251,6 +251,18 @@ var JPMNOpts = (function (my) {
             "kifuku-override": [-1]
           },
 
+          // Colors a verb as kifuku (purple) when its accent is on the
+          // second-to-last mora of WordReadingHiragana.
+          // A filled `isVerb` field always counts as a verb.
+          // Otherwise PartOfSpeech qualifies when it contains one of these strings.
+          "auto-kifuku": {
+            "enabled": true,
+            "part-of-speech": [
+              "Ichidan verb",
+              "Godan verb"
+            ]
+          },
+
           // Whether to color the tested word by pitch accent class or not.
           // Generally: 平板 is blue, 頭高 is red, 中高 is orange and 尾高 is green.
           // The exact colors can be changed in the css.
