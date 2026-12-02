@@ -21,7 +21,11 @@ anki-editable[field=PAOverrideText] b {
   font-size: 15px;
 }
 anki-editable[field=AJTWordPitch] b .pitchoverline:after,
-anki-editable[field=PAOverrideText] b .pitchoverline:after {
+anki-editable[field=PAOverrideText] b .pitchoverline:after,
+anki-editable[field=AJTWordPitch] b .high:before,
+anki-editable[field=PAOverrideText] b .high:before,
+anki-editable[field=AJTWordPitch] b .high_drop:before,
+anki-editable[field=PAOverrideText] b .high_drop:before {
   content: "";
   width: 100%;
   height: 1px;
@@ -29,6 +33,17 @@ anki-editable[field=PAOverrideText] b .pitchoverline:after {
   position: absolute;
   top: -1px;
   right: -1px;
+}
+anki-editable[field=AJTWordPitch] b .high_drop:after,
+anki-editable[field=PAOverrideText] b .high_drop:after {
+  content: "";
+  width: 1px;
+  height: 25%;
+  background: var(--pa-overline-color);
+  position: absolute;
+  display: block;
+  top: -1px;
+  right: 0px;
 }
 anki-editable[field=AJTWordPitch] b .downstep:before,
 anki-editable[field=PAOverrideText] b .downstep:before {
@@ -136,11 +151,41 @@ anki-editable[field=PAPositions] {
   right: 0px;
 }
 
-.nopron {
+.high,
+.high_drop {
+  text-decoration: none !important;
+  position: relative;
+}
+
+.high:before,
+.high_drop:before {
+  content: "";
+  width: 100%;
+  height: 2px;
+  background: var(--pa-overline-color);
+  position: absolute;
+  top: 0px;
+  right: 0px;
+}
+
+.high_drop:after {
+  content: "";
+  width: 2px;
+  height: 18%;
+  background: var(--pa-overline-color);
+  position: absolute;
+  display: block;
+  top: 0px;
+  right: 0px;
+}
+
+.nopron,
+.devoiced {
   color: var(--pa-no-pron-color);
 }
 
-.nasal {
+.nasal,
+.handakuten {
   color: var(--pa-nasal-color);
 }
 
