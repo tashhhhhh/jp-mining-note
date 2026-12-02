@@ -445,40 +445,63 @@ const JPMNAutoPA = (() => {
       const temp2 = document.createElement("div");
       temp.innerHTML = ajtWord;
 
-      // removes pitch accent overline and downstep
-      for (const x of temp.childNodes) {
-        if (x.nodeName === "SPAN" && x.classList.contains("pitchoverline")) {
-          for (const child of x.childNodes) {
+      // Pitch wrappers are not moras. Old cards use pitchoverline and a
+      // separate downstep. Current AJT Japanese (style "none") uses
+      // high, low, high_drop, and low_rise, with the drop on high_drop.
+      const pitchWrappers = ["pitchoverline", "high", "low", "high_drop", "low_rise"];
+      const flatten = (node) => {
+        for (const child of node.childNodes) {
+          if (child.nodeName === "SPAN" && child.classList.contains("downstep")) {
+            continue;
+          }
+          if (child.nodeName === "SPAN" && pitchWrappers.some((name) => child.classList.contains(name))) {
+            flatten(child);
+          } else {
             temp2.appendChild(child.cloneNode(true));
           }
-        } else if (x.nodeName === "SPAN" && x.classList.contains("downstep")) {
-          // skips
-        } else {
-          temp2.appendChild(x.cloneNode(true));
         }
-      }
+      };
+      flatten(temp);
 
       // combines the devoiced character into one mora, if it can
       // (e.g. 神出鬼没 (しんしゅつきぼつ) only has the 2nd (し) devoiced, instead of (しゅ)
-      // シ<span class="pitchoverline">ン<span class="nopron">シ</span>ュツキボツ</span>
-      if (ajtWord.includes("nopron")) {
-        // crazy regex replace
-        temp2.innerHTML = temp2.innerHTML.replace(
-          /<span class="nopron">(.)<\/span>([ぁぃぅぇぉゃゅょゎァィゥェォャュョヮ])/g,
-          '<span class="nopron">$1$2<\/span>'
-        );
-      }
+      // シ<span class="high">ン<span class="devoiced">シ</span>ュツキボツ</span>
+      // Older cards use nopron for the same mark.
+      temp2.innerHTML = temp2.innerHTML.replace(
+        /<span class="(nopron|devoiced)">(.)<\/span>([ぁぃぅぇぉゃゅょゎァィゥェォャュョヮ])/g,
+        '<span class="$1">$2$3</span>'
+      );
+
+      // A nasal or handakuten span that contains only the degree mark
+      // belongs to the mora before it. Current AJT wraps the kana itself
+      // in nasal and nests the handakuten inside, so that span is a mora.
+      const isMarkerOnly = (node) => {
+        let text = "";
+        for (const child of node.childNodes) {
+          if (child.nodeName === "SPAN" && child.classList.contains("handakuten")) {
+            continue;
+          }
+          text += child.textContent;
+        }
+        return text.replace(/[°゜゚]/g, "").trim().length === 0;
+      };
 
       for (const x of temp2.childNodes) {
         if (x.nodeName === "#text") {
           const moras = this.jpUtils.getMorae(x.data);
           result = result.concat(moras);
-        } else if (x.nodeName === "SPAN" && x.classList.contains("nasal")) {
-          // assumption: there already exists at least one element before
-          // (the nasal marker can't come by itself)
-          result[result.length-1] = result[result.length-1] + x.outerHTML;
+        } else if (
+          x.nodeName === "SPAN"
+          && (x.classList.contains("nasal") || x.classList.contains("handakuten"))
+          && isMarkerOnly(x)
+        ) {
+          if (result.length === 0) {
+            result.push(x.outerHTML);
+          } else {
+            result[result.length-1] = result[result.length-1] + x.outerHTML;
+          }
         } else {
-          // assumption: this is the nopron span
+          // nopron, devoiced, or a nasal span that holds the kana
           result.push(x.outerHTML);
         }
       }

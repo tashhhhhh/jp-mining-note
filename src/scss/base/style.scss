@@ -1005,14 +1005,18 @@ ruby rt {
   }
 
   /* cancels out extra colors */
-  .pitchoverline:after, b .pitchoverline:after {
+  .pitchoverline:after, b .pitchoverline:after,
+  .high:before, b .high:before,
+  .high_drop:before, b .high_drop:before,
+  .high_drop:after, b .high_drop:after {
     background: var(--text-color--1);
   }
   .downstep:before, b .downstep:before {
     background: var(--text-color--1);
   }
 
-  .nopron {
+  .nopron,
+  .devoiced {
     color: var(--text-color);
   }
 
@@ -1033,7 +1037,10 @@ ruby rt {
 
   .hover-tooltip__pitch-accent {
 
-    .pitchoverline:after {
+    .pitchoverline:after,
+    .high:before,
+    .high_drop:before,
+    .high_drop:after {
       filter: opacity(70%);
     }
 
@@ -1045,7 +1052,8 @@ ruby rt {
     //  filter: opacity(70%);
     //}
 
-    .nopron {
+    .nopron,
+    .devoiced {
       color: var(--text-color--1);
     }
 

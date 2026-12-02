@@ -397,6 +397,12 @@ Like with AJT Furigana, the config of the add-on must be changed to work with th
         Without this, the default styles will look like the word
         you see in the official add-on page.
 
+        Current AJT Japanese no longer uses that `styles` map. Set the pitch HTML style to `none`.
+        The note then draws the overline from `high` and `high_drop`.
+        `low` and `low_rise` stay unmarked. Devoiced kana use `devoiced`, and the nasal mark uses
+        `nasal` and `handakuten`. Cards that already store the older `pitchoverline` HTML keep that look.
+        Leave `AJTWordPitch` as it is. This does not require regenerating existing cards.
+
 ---
 
 

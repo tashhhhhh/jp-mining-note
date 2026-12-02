@@ -179,12 +179,38 @@
   right: 0px;
 }
 
+.high,
+.high_drop {
+  text-decoration: none !important;
+  position: relative;
+}
+.high:before,
+.high_drop:before {
+  content: '';
+  width: 100%;
+  height: 1px;
+  background: var(--pa-overline-color);
+  position: absolute;
+  top: -2px;
+  right: 0px;
+}
+.high_drop:after {
+  content: '';
+  width: 1px;
+  height: 30%;
+  background: var(--pa-overline-color);
+  position: absolute;
+  display: block;
+  top: -2px;
+  right: 0px;
+}
 
-
-.nopron {
+.nopron,
+.devoiced {
   color: var(--pa-no-pron-color);
 }
-.nasal {
+.nasal,
+.handakuten {
   color: var(--pa-nasal-color);
 }
 
@@ -199,7 +225,9 @@
   font-size: 0.8em;
 }
 
-.pitchaccent b .pitchoverline:after {
+.pitchaccent b .pitchoverline:after,
+.pitchaccent b .high:before,
+.pitchaccent b .high_drop:before {
   content: '';
   width: 100%;
   height: 1px;
@@ -207,6 +235,17 @@
   position: absolute;
   top: -1px;
   right: -1px;
+}
+
+.pitchaccent b .high_drop:after {
+  content: '';
+  width: 1px;
+  height: 25%;
+  background: var(--pa-overline-color);
+  position: absolute;
+  display: block;
+  top: -1px;
+  right: 0px;
 }
 
 .pitchaccent b .downstep:before {
