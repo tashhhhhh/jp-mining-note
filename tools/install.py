@@ -8,6 +8,7 @@ updateModelTemplates
 
 import os
 import re
+import sys
 import base64
 import argparse
 import datetime
@@ -26,6 +27,34 @@ FRONT_FILENAME = "front.html"
 BACK_FILENAME = "back.html"
 CSS_FILENAME = "style.css"
 TIME_FORMAT = "%Y-%m-%d-%H-%M-%S"
+
+
+def built_css_path(search_folder: str, note_id: str) -> str:
+    return os.path.join(search_folder, note_id, CSS_FILENAME)
+
+
+def missing_from_build_message(css_path: str) -> str:
+    """
+    `--from-build` reads templates that `make.py` writes. That folder is not in git.
+    """
+    return (
+        "Cannot install from the build folder because this file does not exist:\n"
+        f"    {css_path}\n"
+        "\n"
+        "The build folder is created by tools/make.py and is not stored in git.\n"
+        "From the repository root, build first, then install:\n"
+        "\n"
+        "    python tools/make.py\n"
+        "    python tools/install.py --from-build --update --install-options\n"
+    )
+
+
+def ensure_from_build_exists(search_folder: str, note_id: str) -> None:
+    css_path = built_css_path(search_folder, note_id)
+    if os.path.isfile(css_path):
+        return
+    print(missing_from_build_message(css_path), file=sys.stderr)
+    raise SystemExit(1)
 
 # Anki accepts these in templates even when they are not note fields.
 ANKI_SPECIAL_FIELDS = frozenset(
@@ -462,6 +491,9 @@ def main(args=None):
     media_backup_folder = os.path.join(backup_folder, "media")
 
     backup = not args.no_backup
+
+    if args.from_build:
+        ensure_from_build_exists(search_folder, note_config("id").item())
 
     note_updater = NoteUpdater(search_folder, note_config, backup_folder)
     media_installer = MediaInstaller(media_folder, static_folder, media_backup_folder)
