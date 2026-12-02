@@ -26,6 +26,16 @@ NOTE_DATA = {
         "cloze_deletion": {
             "name": "Cloze Deletion Card",
         },
+        # Personal cards. Added on update when the open note does not have
+        # them yet. Cloze Deletion stays out of a note that does not have it.
+        "sentence_audio": {
+            "name": "Sentence Audio",
+            "add-if-missing": True,
+        },
+        "write_the_word": {
+            "name": "WriteTheWordYouHear",
+            "add-if-missing": True,
+        },
     },
     #"scss-files": [
     #    "style.scss"
@@ -114,6 +124,8 @@ NOTE_DATA = {
             "_icon_jisho_lightmode.png",
             "_icon_image_black.svg",
             "_icon_image_white.svg",
+            "_jpdb.png",
+            "_nadeshiko.webp",
         ],
         "dynamic": [
             "_editor.css",

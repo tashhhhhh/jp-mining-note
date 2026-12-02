@@ -1,0 +1,91 @@
+{# impl #}
+
+{% set _use_external_links = COMPILE_OPTIONS("external-links").item() and COMPILE_OPTIONS("external-links-position").item() == "Primary Definition" %}
+
+<blockquote class="glossary-blockquote
+    highlight-bold
+    glossary-blockquote--primary-definition
+    " id="primary_definition">
+
+{% call IF("AIExplanation") %}
+  <details class="glossary-details" id="ai_explanation_details">
+    <summary>AI Explanation</summary>
+    <blockquote class="glossary-blockquote highlight-bold">
+      <div class="glossary-text glossary-text--ai-explanation">
+        {{ T("AIExplanation") }}
+        <div style="font-size: 0px"><br></div>
+        <!-- The above is a hack to allow a user to triple-click the definition
+          without selecting everything below the line.
+          This seems to ONLY affect the texthooker page;
+          regular copy/pastes through everything I tried
+          (pyperclip, text editor paste, pasting into Anki, etc)
+          does not suffer from this problem.
+          I figure that adding this shouldn't affect anything
+        -->
+      </div>
+    </blockquote>
+  </details>
+{% endcall %}
+{% call IFNOT("AIExplanation") %}
+  <div class="glossary-details glossary-details--grey">
+    AI Explanation
+  </div>
+{% endcall %}
+
+
+{% if not (note.hide_quick_description is defined and note.hide_quick_description) %}
+{% call IF("QuickDescription") %}
+  {{ T("QuickDescription") }}
+{% endcall %}
+{% endif %}
+
+  {% if _use_external_links %}
+    <div class="glossary__external-links glossary__external-links--float" id="external_links_primary_def_float">
+      {% include "jp-mining-note/partials/external_links.html" %}
+    </div>
+  {% endif %}
+
+  {#
+  the bottom section of text with whitespace:
+
+  <div class="glossary-primary-definition-right glossary-primary-definition-right--float" id="primary_definition_picture">
+    {% if _use_external_links %}
+      <div class="glossary__external-links">
+        {% include "jp-mining-note/partials/external_links.html" %}
+      </div>
+    {% endif %}
+    <div class="glossary-primary-definition-right-img">
+      {{ T("PrimaryDefinitionPicture") }}
+    </div>
+  </div>
+  #}
+
+
+  <!-- pictures not turned into text -->
+  <div class="glossary-primary-definition-right glossary-primary-definition-right--float" id="primary_definition_picture">{% if _use_external_links %}<div class="glossary__external-links">{% include "jp-mining-note/partials/external_links.html" %}</div>{% endif %}<div class="glossary-primary-definition-right-img">{{ T("PrimaryDefinitionPicture") }}</div></div>
+
+
+  <div class="glossary-text glossary-text--primary-definition" id="primary_definition_text">
+    {{ T("furigana:PrimaryDefinition") }}
+    <div style="font-size: 0px"><br></div>
+    <!-- The above is a hack to allow a user to triple-click the definition
+      without selecting everything below the line.
+      This seems to ONLY affect the texthooker page;
+      regular copy/pastes through everything I tried
+      (pyperclip, text editor paste, pasting into Anki, etc)
+      does not suffer from this problem.
+      I figure that adding this shouldn't affect anything
+    -->
+  </div>
+
+  <!-- placed outside of glossary-text so it doesn't get converted automatically -->
+  <div class="glossary-primary-definition-right
+        glossary-primary-definition-right--bottom
+        {% call IF("PrimaryDefinition") %}glossary-primary-definition-right--above-text{% endcall %}
+        " id="primary_definition_picture_bottom">
+    <div class="glossary-primary-definition-right-img">
+      {{ T("PrimaryDefinitionPicture") }}
+    </div>
+  </div>
+
+</blockquote>

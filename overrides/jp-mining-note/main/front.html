@@ -1,0 +1,54 @@
+{% extends "jp-mining-note/base.html" %}
+
+{% set note = namespace() %}
+{% set note.side = "front" %}
+{% set note.card_type = "main" %}
+
+{% block card_type %}
+{{ super() }}
+{% include "jp-mining-note/main/partials/card_type.html" %}
+{% endblock %}
+
+
+{% block card_html %}
+{{ super() }}
+{% include "jp-mining-note/main/partials/display/main.html" %}
+
+
+<!-- regular display -->
+<!-- displays the audio and show/hide button, used only when testing pitch accent -->
+{% call IF("PAShowInfo") %}
+
+  <!-- only shown if:
+    - word PA should be tested
+    - sentence card
+      - TSC and hybrid cards already shows the word
+  -->
+  {% call IF("IsSentenceCard") %}
+  {% call utils.if_none("PADoNotTest", "PASeparateWordCard",
+      "IsTargetedSentenceCard", "IsClickCard", "IsHoverCard") %}
+  {% call utils.if_any("PASeparateSentenceCard", "PATestOnlyWord") %}
+
+    <button id="pa-button">Show</button>
+
+  {% endcall %}
+  {% endcall %}
+  {% endcall %}
+
+  {# Personal customization: omit the front-side Full Sentence preview. #}
+
+  <span id="pa-silence-audio" style="display:none">{{ T("PASilence") }}</span>
+
+  {# Personal customization: omit SentenceAudio on the front side. #}
+
+
+{% endcall %} {# PAShowInfo #}
+
+{% endblock %}
+
+
+{% block javascript %}
+{{ super() }}
+{% include "jp-mining-note/main/js/front.js" %}
+{% endblock %}
+

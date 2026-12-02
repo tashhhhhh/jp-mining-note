@@ -1,0 +1,126 @@
+/*
+ * Personal stylesheet imported after upstream base, responsive, and dictionary styles.
+ */
+
+html {
+  font-size: 12px;
+}
+
+.def-header {
+  font-size: 21px;
+  max-width: 730px;
+}
+
+.dh-left__reading {
+  font-size: 37px;
+}
+
+.dh-left__word-pitch {
+  margin-top: 12px;
+  font-size: 16px;
+}
+
+.full-sentence {
+  font-size: 20px;
+}
+
+/* Match the exported font size for the user's Frequent Mixups field. */
+.glossary-text--frequent-mixups {
+  font-size: 24px;
+}
+
+.nadeshiko-button {
+  --button-bg: #2A2A2A;
+  --button-bg-hover: #2F2F2F;
+  --button-text: #ffffff;
+  --button-border: #555555;
+  --button-width: 120px;
+  --button-height: 32px;
+  --button-radius: 8px;
+  --icon-size: 22px;
+  --font-size: 14px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: var(--button-width);
+  height: var(--button-height);
+  border-radius: var(--button-radius);
+  border: 1px solid var(--button-border);
+  background: var(--button-bg);
+  color: var(--button-text);
+  font-size: var(--font-size);
+  font-family: sans-serif;
+  text-decoration: none;
+  line-height: 1;
+  box-sizing: border-box;
+}
+
+.nadeshiko-button:hover {
+  background: var(--button-bg-hover);
+}
+
+.nadeshiko-icon {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  object-fit: contain;
+}
+
+.jpdb-button {
+  --button-bg: #2A2A2A;
+  --button-bg-hover: #2F2F2F;
+  --button-text: #ffffff;
+  --button-border: #555555;
+  --button-width: 120px;
+  --button-height: 32px;
+  --button-radius: 8px;
+  --icon-size: 22px;
+  --font-size: 14px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: var(--button-width);
+  height: var(--button-height);
+  border-radius: var(--button-radius);
+  border: 1px solid var(--button-border);
+  background: var(--button-bg);
+  color: var(--button-text);
+  font-size: var(--font-size);
+  font-family: sans-serif;
+  text-decoration: none;
+  line-height: 1;
+  box-sizing: border-box;
+}
+
+.jpdb-button:hover {
+  background: var(--button-bg-hover);
+}
+
+.jpdb-icon {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  object-fit: contain;
+}
+
+#full_sentence rt,
+#full_sentence rt *,
+#full_sentence rp,
+#full_sentence rp * {
+  -webkit-user-select: none !important;
+  -moz-user-select: none !important;
+  user-select: none !important;
+}
+
+#full_sentence.mobile-clean-furigana rt[data-mobile-reading] {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+
+#full_sentence.mobile-clean-furigana rt[data-mobile-reading]::before {
+  content: attr(data-mobile-reading);
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}

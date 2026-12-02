@@ -1,0 +1,21 @@
+{% extends "jp-mining-note/main/back.html" %}
+{% from "macros/global.html" import T with context %}
+
+{% block hidden_ajt_word_pitch %}{% endblock %}
+
+{% block card_html_top %}
+<div style="font-family: 'Georgia', sans-serif; font-size: 36px;">
+    JP Sentence Audio Card
+</div>
+{% set note.audio_mode = "sentence" %}
+{% set note.hide_quick_description = True %}
+{{ super() }}
+{% endblock %}
+
+{% block card_html_after_backside %}{% endblock %}
+
+{% block card_html_after_scripts %}
+<div style="font-weight: bold; color: black">
+  <div id="tags-container">{{ T("clickable::Tags") }}</div>
+</div>
+{% endblock %}
