@@ -103,8 +103,14 @@
 
     <div class="dh-left__audio-buttons {% call IF("Picture") %} dh-left__audio-buttons--left {% endcall %}"
         id="dh_left_audio_buttons">
+      {% if note.audio_mode is defined and note.audio_mode == "sentence" %}
+      <span id="sentence-audio"> {{ T("SentenceAudio") }} </span>
+      {% elif note.audio_mode is defined and note.audio_mode == "dictation" %}
+      <span id="sentence-audio"> {{ T("WordAudio") }}{{ T("SentenceAudio") }} </span>
+      {% else %}
       <span id="word-audio"> {{ T("WordAudio") }} </span>
       <span id="sentence-audio"> {{ T("SentenceAudio") }} </span>
+      {% endif %}
     </div>
 
   </div>
