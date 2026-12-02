@@ -1,8 +1,8 @@
 
 :root > * {
   --text-heiban:                #0a74d0; /* 平板, blue */
-  --text-atamadaka:             #d74343; /* 頭高, red */
-  --text-nakadaka:              #e8701b; /* 中高, orange */
+  --text-atamadaka:             #c93c3c; /* 頭高, red */
+  --text-nakadaka:              #ee8614; /* 中高, orange */
   --text-odaka:                 #009e1c; /* 尾高, green */
   --text-kifuku:                #7e53c4; /* 起伏, purple */
 
@@ -50,8 +50,8 @@
 
   /* example colors */
   --text-heiban:                #59b2ff; /* 平板, blue */
-  --text-atamadaka:             #ff6666; /* 頭高, red */
-  --text-nakadaka:              #ff9b54; /* 中高, orange */
+  --text-atamadaka:             #f25555; /* 頭高, red */
+  --text-nakadaka:              #ffaa3d; /* 中高, orange */
   --text-odaka:                 #67e47d; /* 尾高, green */
   --text-kifuku:                #af85f4; /* 起伏, purple */
 
