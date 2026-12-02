@@ -249,7 +249,8 @@
       },
 
       // Colors a verb as kifuku (purple) when its accent is on the
-      // second-to-last mora of WordReadingHiragana.
+      // second-to-last mora of the reading the pitch is drawn with.
+      // WordReadingHiragana supplies that count when the drawn list is empty.
       // A filled `isVerb` field always counts as a verb.
       // Otherwise PartOfSpeech qualifies when it contains one of these strings.
       "auto-kifuku": {

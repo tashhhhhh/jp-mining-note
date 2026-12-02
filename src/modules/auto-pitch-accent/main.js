@@ -183,6 +183,7 @@ const JPMNAutoPA = (() => {
       this.readingHiragana = "";
       this.isVerbText = "";
       this.partOfSpeechText = "";
+      this.pitchMoraCount = 0;
     }
 
     setVerbContext(readingHiragana, isVerbText, partOfSpeechText) {
@@ -201,7 +202,8 @@ const JPMNAutoPA = (() => {
         this.readingHiragana,
         this.isVerbText,
         this.partOfSpeechText,
-        patterns
+        patterns,
+        this.pitchMoraCount
       );
     }
 
@@ -773,6 +775,7 @@ const JPMNAutoPA = (() => {
       const kifukuList = {{ utils.opt("modules", "auto-pitch-accent", "pa-override", "kifuku-override") }};
 
       // colors it with the first valid pitch found
+      this.pitchMoraCount = posData.readingMora.length;
       if (kifukuList.includes(posData.pos) || this.isAutoKifuku(posData.pos)) {
         // 起伏 (undulation). -1 still forces this. A verb accented on the
         // second-to-last mora of WordReadingHiragana is treated the same way.

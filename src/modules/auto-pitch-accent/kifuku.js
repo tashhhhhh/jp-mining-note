@@ -46,12 +46,27 @@ function jpmnIsVerb(isVerbText, partOfSpeechText, patterns) {
   return patterns.some((pattern) => jpmnContainsExactString(partOfSpeechText, pattern));
 }
 
-function jpmnIsAutoKifuku(pos, readingHiragana, isVerbText, partOfSpeechText, patterns) {
-  if (typeof pos !== "number" || !Number.isFinite(pos)) {
+function jpmnPenultimateCounts(readingHiragana, pitchMoraCount) {
+  // The accent number indexes the moras the overline is drawn on. That list
+  // is what makes a penultimate accent look like nakadaka. WordReadingHiragana
+  // is the fallback when that list is not available. A value such as 食べる
+  // only contains the kana べる, so it cannot veto the drawn reading.
+  if (typeof pitchMoraCount === "number" && pitchMoraCount >= 2) {
+    return [pitchMoraCount];
+  }
+  const fromField = jpmnMoraCount(readingHiragana);
+  return fromField >= 2 ? [fromField] : [];
+}
+
+function jpmnIsAutoKifuku(pos, readingHiragana, isVerbText, partOfSpeechText, patterns, pitchMoraCount) {
+  const position = typeof pos === "number" ? pos : Number(pos);
+  if (!Number.isFinite(position)) {
     return false;
   }
-  const moraCount = jpmnMoraCount(readingHiragana);
-  if (moraCount < 2 || pos !== moraCount - 1) {
+  const penultimate = jpmnPenultimateCounts(readingHiragana, pitchMoraCount).some(
+    (moraCount) => position === moraCount - 1
+  );
+  if (!penultimate) {
     return false;
   }
   return jpmnIsVerb(isVerbText, partOfSpeechText, patterns);
@@ -63,5 +78,6 @@ if (typeof module !== "undefined" && module.exports) {
     jpmnContainsExactString: jpmnContainsExactString,
     jpmnIsVerb: jpmnIsVerb,
     jpmnIsAutoKifuku: jpmnIsAutoKifuku,
+    jpmnPenultimateCounts: jpmnPenultimateCounts,
   };
 }

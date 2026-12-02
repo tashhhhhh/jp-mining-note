@@ -11,7 +11,7 @@ KIFUKU_JS = ROOT / "src" / "modules" / "auto-pitch-accent" / "kifuku.js"
 DEFAULT_PATTERNS = ["Ichidan verb", "Godan verb"]
 
 
-def decide(pos, reading, is_verb="", part_of_speech="", patterns=None):
+def decide(pos, reading, is_verb="", part_of_speech="", patterns=None, pitch_mora_count=None):
     if patterns is None:
         patterns = DEFAULT_PATTERNS
     script = """
@@ -22,7 +22,8 @@ const result = kifuku.jpmnIsAutoKifuku(
   cases.reading,
   cases.isVerb,
   cases.partOfSpeech,
-  cases.patterns
+  cases.patterns,
+  cases.pitchMoraCount
 );
 process.stdout.write(JSON.stringify({
   auto: result,
@@ -36,6 +37,7 @@ process.stdout.write(JSON.stringify({
         "isVerb": is_verb,
         "partOfSpeech": part_of_speech,
         "patterns": patterns,
+        "pitchMoraCount": pitch_mora_count,
     }
     completed = subprocess.run(
         ["node", "-e", script, str(KIFUKU_JS), json.dumps(payload)],
@@ -126,6 +128,25 @@ def test_configured_strings_can_add_another_part_of_speech():
 
 def test_missing_reading_does_not_qualify():
     assert decide(2, "", is_verb="yes")["auto"] is False
+
+
+def test_drawn_pitch_moras_count_when_the_hiragana_field_is_empty():
+    result = decide(2, "", is_verb="yes", pitch_mora_count=3)
+
+    assert result["auto"] is True
+
+
+def test_kanji_in_word_reading_hiragana_does_not_hide_a_penultimate_verb():
+    result = decide(2, "食べる", part_of_speech="Ichidan verb", pitch_mora_count=3)
+
+    assert result["moras"] == 2
+    assert result["auto"] is True
+
+
+def test_a_middle_accent_stays_off_even_when_the_word_is_a_verb():
+    result = decide(2, "たべられる", is_verb="yes", pitch_mora_count=5)
+
+    assert result["auto"] is False
 
 
 def test_field_is_appended_when_missing_and_left_alone_when_present():
