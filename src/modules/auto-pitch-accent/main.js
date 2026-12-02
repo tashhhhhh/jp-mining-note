@@ -11,6 +11,8 @@
 
 const JPMNAutoPA = (() => {
 
+  {% include "modules/auto-pitch-accent/kifuku.js" %}
+
   class DispPosData {
     constructor() {
       this.posHTML = null;
@@ -178,6 +180,31 @@ const JPMNAutoPA = (() => {
       this.logLvl = 3 - logLevelDecrease;
       this.showTitle = showTitle;
       this.removeNasal = removeNasal;
+      this.readingHiragana = "";
+      this.isVerbText = "";
+      this.partOfSpeechText = "";
+      this.pitchMoraCount = 0;
+    }
+
+    setVerbContext(readingHiragana, isVerbText, partOfSpeechText) {
+      this.readingHiragana = readingHiragana || "";
+      this.isVerbText = isVerbText || "";
+      this.partOfSpeechText = partOfSpeechText || "";
+    }
+
+    isAutoKifuku(pos) {
+      if (!{{ utils.opt("modules", "auto-pitch-accent", "auto-kifuku", "enabled") }}) {
+        return false;
+      }
+      const patterns = {{ utils.opt("modules", "auto-pitch-accent", "auto-kifuku", "part-of-speech") }};
+      return jpmnIsAutoKifuku(
+        pos,
+        this.readingHiragana,
+        this.isVerbText,
+        this.partOfSpeechText,
+        patterns,
+        this.pitchMoraCount
+      );
     }
 
 
@@ -748,8 +775,13 @@ const JPMNAutoPA = (() => {
       const kifukuList = {{ utils.opt("modules", "auto-pitch-accent", "pa-override", "kifuku-override") }};
 
       // colors it with the first valid pitch found
-      if (kifukuList.includes(posData.pos)) {
-        // 起伏 (undulation, usually reserved for い-adjs / non-する verbs)
+      this.pitchMoraCount = posData.readingMora.length;
+      if (kifukuList.includes(posData.pos) || this.isAutoKifuku(posData.pos)) {
+        // 起伏 (undulation). -1 still forces this. A verb accented on the
+        // second-to-last mora of WordReadingHiragana is treated the same way.
+        if (!kifukuList.includes(posData.pos)) {
+          logger.debug(`Auto kifuku for position ${posData.pos}`, this.logLvl);
+        }
         paintDisplay("kifuku");
       } else if (posData.pos === 0) {
         // 平板 (e.g. 自然 - しぜん￣)
@@ -1014,7 +1046,20 @@ if ({{ utils.opt("modules", "auto-pitch-accent", "enabled") }}) {
   const readingEle = document.getElementById("hidden_word_reading");
   const displayEle = document.getElementById("dh_word_pitch_text");
 
+  function hiddenFieldText(elementId) {
+    const element = document.getElementById(elementId);
+    if (element === null) {
+      return "";
+    }
+    return element.textContent || "";
+  }
+
   const autoPA = new JPMNAutoPA();
+  autoPA.setVerbContext(
+    hiddenFieldText("hidden_word_reading_hiragana"),
+    hiddenFieldText("hidden_is_verb"),
+    hiddenFieldText("hidden_part_of_speech")
+  );
   autoPA.addPosition(positionsEle, ajtEle, overrideEle, overrideTextEle, readingEle, displayEle);
 }
 
