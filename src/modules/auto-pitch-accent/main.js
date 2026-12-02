@@ -143,14 +143,11 @@ const JPMNAutoPA = (() => {
     }
 
     if ({{ utils.opt("modules", "auto-pitch-accent", "colored-pitch-accent", "color-display") }}) {
-      // adds to display sentence
-      // .highlight-bold is added to the query to ensure that we are not highlighting
-      // a sentence that wasn't highlighted already.
-      const sentences = document.querySelectorAll(".expression--sentence.highlight-bold")
-      if (sentences !== null) {
-        for (const sent of sentences) {
-          sent.classList.add(sentClass);
-        }
+      // The yellow target marks are <b> tags inside .highlight-bold.
+      // Lapis paints those same bold targets with the pitch color.
+      const highlights = document.querySelectorAll(".highlight-bold");
+      for (const highlight of highlights) {
+        highlight.classList.add(sentClass);
       }
 
       // adds to display word
