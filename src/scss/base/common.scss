@@ -10,8 +10,8 @@ $bp-combine-picture: 620px;
 
 /* stolen from mkdocs material */
 @function px2rem($size, $base: 16px) {
-  @if unit($size) == px {
-    @if unit($base) == px {
+  @if math.unit($size) == "px" {
+    @if math.unit($base) == "px" {
       @return math.div($size, $base) * 1rem;
     } @else {
       @error "Invalid base: #{$base} - unit must be 'px'";
