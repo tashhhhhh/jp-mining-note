@@ -1797,6 +1797,7 @@ ruby rt {
   .center-box-1.full-sentence > .center-box-2 {
     display: block;
     max-width: 100%;
+    text-align: center;
     --sentence-join-size: 1em;
   }
   #full_sentence,
