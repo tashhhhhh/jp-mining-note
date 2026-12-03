@@ -1,0 +1,103 @@
+# Copy this folder into Anki's addons21 directory and restart Anki.
+# Kioku loads the same desktop add-ons. AnkiMobile does not, and the note
+# keeps its normal play buttons there because this folder is never required
+# by the card templates.
+#
+# A manual press always stops the current clip and starts the one that was
+# pressed, from the beginning. Card-flip autoplay still follows Anki's
+# "Interrupt audio when answering" setting.
+
+from __future__ import annotations
+
+import sys
+from typing import Any, Callable
+
+
+def idle_value(value: Any) -> bool:
+    """mpv reports idle-active as a bool or as yes/no."""
+    if isinstance(value, str):
+        return value.strip().lower() in {"yes", "true", "1"}
+    return value is True or value == 1
+
+
+def backend_is_idle(player: Any) -> bool:
+    """True when this backend has already finished and will not report it again."""
+    get_property = getattr(player, "get_property", None)
+    if callable(get_property):
+        try:
+            return idle_value(get_property("idle-active"))
+        except Exception:
+            return False
+    if hasattr(player, "_terminate_flag") and getattr(player, "_process", None) is None:
+        return True
+    return False
+
+
+def stop_current_if_playing(av_player: Any) -> None:
+    """Stop the current clip, or finish it immediately when the backend is already idle.
+
+    Anki leaves current_player set until the backend says it went idle. A stop
+    sent to an already-idle mpv does not send that signal again, so the next
+    clip stays queued forever. Finishing here lets that clip start.
+    """
+    current = av_player.current_player
+    if current is None:
+        return
+    if backend_is_idle(current):
+        on_done = getattr(current, "_on_done", None)
+        if callable(on_done):
+            current._on_done = None
+            on_done()
+        else:
+            av_player.current_player = None
+        return
+    current.stop()
+
+
+def play_clicked(
+    av_player: Any, play: Callable[..., Any], *args: Any, **kwargs: Any
+) -> Any:
+    """Run one manual play with interruption forced on, then restore the setting."""
+    saved = av_player.interrupt_current_audio
+    av_player.interrupt_current_audio = True
+    try:
+        return play(*args, **kwargs)
+    finally:
+        av_player.interrupt_current_audio = saved
+
+
+def rebind_imported_play_clicked(
+    modules: Any, original: Callable[..., Any], wrapped: Callable[..., Any]
+) -> None:
+    """Point modules that already imported play_clicked_audio at the wrapper."""
+    for module in modules:
+        if module is None:
+            continue
+        try:
+            current = getattr(module, "play_clicked_audio", None)
+        except Exception:
+            continue
+        if current is original:
+            module.play_clicked_audio = wrapped
+
+
+def install() -> None:
+    try:
+        import aqt.sound as sound
+    except ImportError:
+        return
+    if not hasattr(sound, "AVPlayer") or not hasattr(sound, "play_clicked_audio"):
+        return
+
+    sound.AVPlayer._stop_if_playing = stop_current_if_playing
+
+    original = sound.play_clicked_audio
+
+    def wrapped(pycmd: str, card: Any, _original: Callable[..., Any] = original) -> Any:
+        return play_clicked(sound.av_player, _original, pycmd, card)
+
+    sound.play_clicked_audio = wrapped
+    rebind_imported_play_clicked(list(sys.modules.values()), original, wrapped)
+
+
+install()
