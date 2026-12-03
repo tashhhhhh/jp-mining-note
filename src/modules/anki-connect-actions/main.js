@@ -311,5 +311,7 @@ const JPMNAnkiConnectActions = (() => {
 
 })();
 
+{% include "modules/anki-connect-actions/probe.js" %}
+
 /// {% endset %}
 

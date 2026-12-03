@@ -1775,7 +1775,8 @@ const JPMNKanjiHover = (() => {
 
     runMode() {
       const mode = getSetting(['modules','kanji-hover','mode',],1);
-      if (mode === 0) {
+      // A phone cannot hover the word to start the search.
+      if (mode === 0 || jpmnUseTapTooltips()) {
         this.run();
       } else { // === 1
         wordReading.onmouseover = (() => {
@@ -1940,7 +1941,7 @@ const JPMNTooltipBuilder = (() => {
       if (isNew) {
         cardDiv.classList.add("hover-tooltip__card--new");
       }
-      if (this.displayPAOnHover) {
+      if (this.displayPAOnHover && !document.documentElement.classList.contains("tap-tooltips")) {
         cardDiv.classList.add("hover-tooltip__card-div--hover");
       }
 
@@ -1974,6 +1975,120 @@ const JPMNTooltipBuilder = (() => {
   return JPMNTooltipBuilder;
 
 })();
+
+// Phones have no hover. A tap opens one related-card list and keeps it
+// inside the screen. A mouse on a wide window keeps the existing hover.
+function jpmnUseTapTooltips() {
+  if (typeof isMobile === "function" && isMobile()) {
+    return true;
+  }
+  if (typeof window.matchMedia !== "function") {
+    return false;
+  }
+  return window.matchMedia("(hover: none), (max-width: 850px)").matches;
+}
+
+function jpmnPlaceTapTooltip(opener) {
+  const wrapper = opener.nextElementSibling;
+  if (!wrapper || !wrapper.classList.contains("hover-tooltip-wrapper")) {
+    return;
+  }
+  wrapper.style.transform = "";
+  const rect = wrapper.getBoundingClientRect();
+  const openerRect = opener.getBoundingClientRect();
+  const margin = 8;
+  const maxRight = window.innerWidth - margin;
+  const maxBottom = window.innerHeight - margin;
+
+  function fit(shiftX, shiftY) {
+    let x = shiftX;
+    let y = shiftY;
+    if (rect.right + x > maxRight) {
+      x -= rect.right + x - maxRight;
+    }
+    if (rect.left + x < margin) {
+      x += margin - (rect.left + x);
+    }
+    if (rect.bottom + y > maxBottom) {
+      y -= rect.bottom + y - maxBottom;
+    }
+    if (rect.top + y < margin) {
+      y += margin - (rect.top + y);
+    }
+    return [x, y];
+  }
+
+  function covers(shiftX, shiftY) {
+    const left = rect.left + shiftX;
+    const top = rect.top + shiftY;
+    const cx = openerRect.left + openerRect.width / 2;
+    const cy = openerRect.top + openerRect.height / 2;
+    return cx >= left && cx <= left + rect.width && cy >= top && cy <= top + rect.height;
+  }
+
+  let [shiftX, shiftY] = fit(0, 0);
+  if (covers(shiftX, shiftY)) {
+    const below = fit(0, openerRect.bottom + margin - rect.top);
+    const above = fit(0, openerRect.top - margin - rect.height - rect.top);
+    if (!covers(below[0], below[1])) {
+      shiftX = below[0];
+      shiftY = below[1];
+    } else if (!covers(above[0], above[1])) {
+      shiftX = above[0];
+      shiftY = above[1];
+    }
+  }
+
+  const parts = [];
+  if (shiftX !== 0) {
+    parts.push("translateX(" + shiftX + "px)");
+  }
+  if (shiftY !== 0) {
+    parts.push("translateY(" + shiftY + "px)");
+  }
+  wrapper.style.transform = parts.join(" ");
+}
+
+function jpmnInstallTapTooltips() {
+  if (!jpmnUseTapTooltips()) {
+    return;
+  }
+  const root = document.documentElement;
+  root.classList.add("tap-tooltips");
+  if (root.dataset.tapTooltips === "1") {
+    return;
+  }
+  root.dataset.tapTooltips = "1";
+  document.addEventListener("click", (event) => {
+    const target = event.target instanceof Element ? event.target : event.target.parentElement;
+    if (!target) {
+      return;
+    }
+    const opener = target.closest(".hover-text");
+    const inTooltip = target.closest(".hover-tooltip");
+    if (inTooltip && !opener) {
+      return;
+    }
+    document.querySelectorAll(".hover-text--frozen").forEach((el) => {
+      if (el !== opener) {
+        el.classList.remove("hover-text--frozen");
+        if (el.nextElementSibling) {
+          el.nextElementSibling.style.transform = "";
+        }
+      }
+    });
+    if (!opener) {
+      return;
+    }
+    opener.classList.toggle("hover-text--frozen");
+    if (opener.classList.contains("hover-text--frozen")) {
+      jpmnPlaceTapTooltip(opener);
+    } else if (opener.nextElementSibling) {
+      opener.nextElementSibling.style.transform = "";
+    }
+  });
+}
+
 
 /// 
 
@@ -2272,6 +2387,54 @@ const JPMNAnkiConnectActions = (() => {
   return JPMNAnkiConnectActions;
 
 })();
+
+// One short request decides whether card lookups can run.
+// Desktop leaves this on. A phone stays off unless AnkiConnect answers,
+// which is how Kioku exposes the desktop add-on. AnkiDroid does not.
+var jpmnAnkiConnectProbe = null;
+
+function jpmnProbeAnkiConnect(timeoutMs) {
+  const limit = timeoutMs || 800;
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (ok) => {
+      if (settled) {
+        return;
+      }
+      settled = true;
+      resolve(ok);
+    };
+    try {
+      const xhr = new XMLHttpRequest();
+      xhr.timeout = limit;
+      xhr.addEventListener("error", () => finish(false));
+      xhr.addEventListener("timeout", () => finish(false));
+      xhr.addEventListener("load", () => {
+        try {
+          const response = JSON.parse(xhr.responseText);
+          finish(!!response && response.error == null && Object.prototype.hasOwnProperty.call(response, "result"));
+        } catch (e) {
+          finish(false);
+        }
+      });
+      xhr.open("POST", "http://127.0.0.1:8765");
+      xhr.send(JSON.stringify({action: "version", version: 6}));
+    } catch (e) {
+      finish(false);
+    }
+  });
+}
+
+function jpmnAnkiConnectReady(configured) {
+  if (configured) {
+    return Promise.resolve(true);
+  }
+  if (jpmnAnkiConnectProbe === null) {
+    jpmnAnkiConnectProbe = jpmnProbeAnkiConnect(800);
+  }
+  return jpmnAnkiConnectProbe;
+}
+
 
 /// 
 
@@ -4851,13 +5014,17 @@ function main() {
     
         
 
-    // only continues if kanji-hover is actually enabled
-    if (getSetting(['modules','kanji-hover','enabled',],true)
-        && getSetting(['enable-ankiconnect-features',],{"type": "pc-mobile", "pc": true, "mobile": false})) {
-
-      const kanjiHover = new JPMNKanjiHover();
-      kanjiHover.runAfterDelay();
-
+    // Desktop runs immediately. A phone runs after AnkiConnect answers,
+    // so Kioku can use the same lookups and AnkiDroid stays quiet.
+    if (getSetting(['modules','kanji-hover','enabled',],true)) {
+      jpmnAnkiConnectReady(getSetting(['enable-ankiconnect-features',],{"type": "pc-mobile", "pc": true, "mobile": false})).then((ok) => {
+        if (!ok) {
+          return;
+        }
+        jpmnInstallTapTooltips();
+        const kanjiHover = new JPMNKanjiHover();
+        kanjiHover.runAfterDelay();
+      });
     }
 
     /// 
@@ -4969,12 +5136,18 @@ function main() {
     
         
 
-    // only continues if kanji-hover is actually enabled
-    if (getSetting(['modules','word-indicators','enabled',],true)
-        && getSetting(['enable-ankiconnect-features',],{"type": "pc-mobile", "pc": true, "mobile": false})) {
-      const sameReading = new JPMNSameReadingIndicator();
-      const delay = getSetting(['modules','word-indicators','load-delay',],50);
-      sameReading.runAfterDelay(delay);
+    // Desktop runs immediately. A phone runs after AnkiConnect answers,
+    // so Kioku can use the same lookups and AnkiDroid stays quiet.
+    if (getSetting(['modules','word-indicators','enabled',],true)) {
+      jpmnAnkiConnectReady(getSetting(['enable-ankiconnect-features',],{"type": "pc-mobile", "pc": true, "mobile": false})).then((ok) => {
+        if (!ok) {
+          return;
+        }
+        jpmnInstallTapTooltips();
+        const sameReading = new JPMNSameReadingIndicator();
+        const delay = getSetting(['modules','word-indicators','load-delay',],50);
+        sameReading.runAfterDelay(delay);
+      });
     }
 
     /// 

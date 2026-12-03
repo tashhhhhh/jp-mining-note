@@ -291,7 +291,8 @@ const JPMNKanjiHover = (() => {
 
     runMode() {
       const mode = {{ utils.opt("modules", "kanji-hover", "mode") }};
-      if (mode === 0) {
+      // A phone cannot hover the word to start the search.
+      if (mode === 0 || jpmnUseTapTooltips()) {
         this.run();
       } else { // === 1
         wordReading.onmouseover = (() => {
@@ -346,13 +347,17 @@ const JPMNKanjiHover = (() => {
 
 /// {% set run %}
 
-// only continues if kanji-hover is actually enabled
-if ({{ utils.opt("modules", "kanji-hover", "enabled") }}
-    && {{ utils.opt("enable-ankiconnect-features") }}) {
-
-  const kanjiHover = new JPMNKanjiHover();
-  kanjiHover.runAfterDelay();
-
+// Desktop runs immediately. A phone runs after AnkiConnect answers,
+// so Kioku can use the same lookups and AnkiDroid stays quiet.
+if ({{ utils.opt("modules", "kanji-hover", "enabled") }}) {
+  jpmnAnkiConnectReady({{ utils.opt("enable-ankiconnect-features") }}).then((ok) => {
+    if (!ok) {
+      return;
+    }
+    jpmnInstallTapTooltips();
+    const kanjiHover = new JPMNKanjiHover();
+    kanjiHover.runAfterDelay();
+  });
 }
 
 /// {% endset %}

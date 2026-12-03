@@ -522,9 +522,10 @@ var JPMNOpts = (function (my) {
       // Warn if using the `Sentence` field instead of the `SentenceReading` field
       "no-sentence-reading-warn": false,
 
-      // Whether Anki-Connect features are enabled or disabled
-      // Anki-Connect features are disabled on mobile because
-      // the full Anki-Connect add-on is PC only, and cannot be downloaded on mobile.
+      // Whether Anki-Connect features are enabled or disabled.
+      // Off on the mobile class, which AnkiDroid and AnkiMobile set.
+      // Kanji hover and the word indicators still probe 127.0.0.1:8765
+      // and run when AnkiConnect answers, which is how Kioku exposes it.
       "enable-ankiconnect-features": {
         "type": "pc-mobile",
         "pc": true,
