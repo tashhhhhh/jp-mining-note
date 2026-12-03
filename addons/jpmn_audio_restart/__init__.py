@@ -1,7 +1,7 @@
-# Copy this folder into Anki's addons21 directory and restart Anki.
-# Kioku loads the same desktop add-ons. AnkiMobile does not, and the note
-# keeps its normal play buttons there because this folder is never required
-# by the card templates.
+# Install addons/jpmn_audio_restart.ankiaddon with Tools › Add-ons ›
+# Install from file…, then restart. Desktop Anki and Kioku both load it.
+# AnkiMobile does not, and the note keeps its normal play buttons there
+# because the card templates never require this folder.
 #
 # A manual press always stops the current clip and starts the one that was
 # pressed, from the beginning. Card-flip autoplay still follows Anki's

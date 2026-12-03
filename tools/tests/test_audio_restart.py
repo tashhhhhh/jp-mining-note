@@ -1,6 +1,8 @@
 """The restart add-on stops the current clip and starts the one just pressed."""
 
 import importlib.util
+import json
+import zipfile
 from pathlib import Path
 
 
@@ -208,3 +210,18 @@ def test_already_imported_reviewer_receives_the_wrapper():
 
     assert Reviewer.play_clicked_audio is wrapped
     assert Other.play_clicked_audio is not wrapped
+
+
+def test_ankiaddon_package_is_a_flat_zip_of_the_source():
+    root = Path(__file__).resolve().parents[2]
+    source = root / "addons" / "jpmn_audio_restart"
+    package = root / "addons" / "jpmn_audio_restart.ankiaddon"
+
+    with zipfile.ZipFile(package) as archive:
+        assert archive.namelist() == ["__init__.py", "manifest.json"]
+        assert archive.read("__init__.py") == (source / "__init__.py").read_bytes()
+        assert archive.read("manifest.json") == (source / "manifest.json").read_bytes()
+        manifest = json.loads(archive.read("manifest.json"))
+
+    assert manifest["package"] == "jpmn_audio_restart"
+    assert manifest["name"] == "JP Mining Note: Restart Audio"
