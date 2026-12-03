@@ -278,12 +278,18 @@ const JPMNSameReadingIndicator = (() => {
 
 /// {% set run %}
 
-// only continues if kanji-hover is actually enabled
-if ({{ utils.opt("modules", "word-indicators", "enabled") }}
-    && {{ utils.opt("enable-ankiconnect-features") }}) {
-  const sameReading = new JPMNSameReadingIndicator();
-  const delay = {{ utils.opt("modules", "word-indicators", "load-delay") }};
-  sameReading.runAfterDelay(delay);
+// Desktop runs immediately. A phone runs after AnkiConnect answers,
+// so Kioku can use the same lookups and AnkiDroid stays quiet.
+if ({{ utils.opt("modules", "word-indicators", "enabled") }}) {
+  jpmnAnkiConnectReady({{ utils.opt("enable-ankiconnect-features") }}).then((ok) => {
+    if (!ok) {
+      return;
+    }
+    jpmnInstallTapTooltips();
+    const sameReading = new JPMNSameReadingIndicator();
+    const delay = {{ utils.opt("modules", "word-indicators", "load-delay") }};
+    sameReading.runAfterDelay(delay);
+  });
 }
 
 /// {% endset %}

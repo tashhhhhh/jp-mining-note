@@ -277,6 +277,44 @@
   //}
 }
 
+// A tap opens the related-card list. The panel stays on the phone
+// instead of the 620px hover box used with a mouse.
+.tap-tooltips .hover-text:hover + .hover-tooltip-wrapper,
+.tap-tooltips .hover-tooltip-wrapper:hover {
+  display: none;
+}
+
+.tap-tooltips .hover-text.hover-text--frozen + .hover-tooltip-wrapper,
+.tap-tooltips .hover-text.hover-text--frozen + .hover-tooltip-wrapper:hover {
+  display: block;
+  height: auto;
+  width: min(420px, calc(100vw - 24px));
+  max-height: 50vh;
+  overflow: auto;
+  background-color: transparent;
+  z-index: 30;
+}
+
+.tap-tooltips .hover-text.hover-text--frozen + .hover-tooltip-wrapper > .hover-tooltip {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.tap-tooltips .hover-text {
+  cursor: pointer;
+  user-select: none;
+}
+
+.tap-tooltips .hover-tooltip:after,
+.tap-tooltips .hover-tooltip--kanji-hover:before {
+  content: none;
+}
+
+.tap-tooltips .dh-left__similar-words-indicator {
+  padding: 4px 6px;
+}
+
 
 
 

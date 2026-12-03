@@ -111,7 +111,7 @@ const JPMNTooltipBuilder = (() => {
       if (isNew) {
         cardDiv.classList.add("hover-tooltip__card--new");
       }
-      if (this.displayPAOnHover) {
+      if (this.displayPAOnHover && !document.documentElement.classList.contains("tap-tooltips")) {
         cardDiv.classList.add("hover-tooltip__card-div--hover");
       }
 
@@ -145,5 +145,7 @@ const JPMNTooltipBuilder = (() => {
   return JPMNTooltipBuilder;
 
 })();
+
+{% include "modules/tooltip-builder/tap.js" %}
 
 /// {% endset %}
