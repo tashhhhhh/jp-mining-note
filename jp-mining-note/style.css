@@ -19,6 +19,12 @@ html {
   font-size: 16px;
 }
 
+@property --sentence-join-size {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
 :root {
   --pa-brightness-reduce: 60%;
   --word-font-size: 5rem;
@@ -1787,6 +1793,29 @@ ruby rt {
   }
   .full-sentence br {
     display: none;
+  }
+  .center-box-1.full-sentence > .center-box-2 {
+    display: block;
+    max-width: 100%;
+    text-align: center;
+    --sentence-join-size: 1em;
+  }
+  #full_sentence,
+  #full_sentence_front {
+    overflow-wrap: anywhere;
+  }
+  #full_sentence:has(> div),
+  #full_sentence:has(> p),
+  #full_sentence_front:has(> div),
+  #full_sentence_front:has(> p) {
+    font-size: 0;
+  }
+  #full_sentence div,
+  #full_sentence p,
+  #full_sentence_front div,
+  #full_sentence_front p {
+    display: inline;
+    font-size: var(--sentence-join-size);
   }
 }
 @media (max-width: 620px) {

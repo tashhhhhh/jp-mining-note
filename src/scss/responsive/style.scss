@@ -1,5 +1,13 @@
 @use "../base/common" as common;
 
+// 1em is resolved on the sentence box, then inherited as a length.
+// A plain custom property would re-resolve 1em against the joined lines.
+@property --sentence-join-size {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
 /*
  * ================
  *  mobile support
@@ -112,8 +120,42 @@
     align-items: flex-start;
   }
 
+  // Sentence fields often store a hard break per line: <br>, or one <div>/<p>
+  // per line from a texthooker. Those lines are wider than a phone, and
+  // .center-box-2 (inline-block) grows to the longest one, so the card
+  // scrolls sideways. Join the lines and wrap them to the screen.
   .full-sentence br {
     display: none;
+  }
+
+  .center-box-1.full-sentence > .center-box-2 {
+    display: block;
+    max-width: 100%;
+    text-align: center;
+    --sentence-join-size: 1em;
+  }
+
+  #full_sentence,
+  #full_sentence_front {
+    overflow-wrap: anywhere;
+  }
+
+  // The newline stored between line divs becomes a space once they are
+  // inline. Zero that box so the space has no width. The lines themselves
+  // keep --sentence-join-size, captured above.
+  #full_sentence:has(> div),
+  #full_sentence:has(> p),
+  #full_sentence_front:has(> div),
+  #full_sentence_front:has(> p) {
+    font-size: 0;
+  }
+
+  #full_sentence div,
+  #full_sentence p,
+  #full_sentence_front div,
+  #full_sentence_front p {
+    display: inline;
+    font-size: var(--sentence-join-size);
   }
 
 }
