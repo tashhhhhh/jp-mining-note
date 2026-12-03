@@ -206,10 +206,49 @@ def test_already_imported_reviewer_receives_the_wrapper():
         play_clicked_audio = lambda *args: None
 
     wrapped = lambda *args: None
-    addon.rebind_imported_play_clicked([Reviewer, Other, None], original, wrapped)
+    addon.rebind_imported(
+        [Reviewer, Other, None], "play_clicked_audio", original, wrapped
+    )
 
     assert Reviewer.play_clicked_audio is wrapped
     assert Other.play_clicked_audio is not wrapped
+
+
+def test_replay_restarts_the_side_from_the_beginning():
+    player = Player(interrupt=False)
+    sentence = Backend(idle=False)
+    sentence._on_done = player.finish
+    player.current_player = sentence
+    player.started.append("sentence")
+
+    def replay(card, question_side):
+        assert card == "card"
+        assert question_side is False
+        player.play_tags(["sentence", "word"])
+
+    addon.play_clicked(player, replay, "card", False)
+    sentence._on_done()
+
+    assert sentence.stopped == 1
+    assert player.started == ["sentence", "sentence"]
+    assert player._enqueued == ["word"]
+    assert player.interrupt_current_audio is False
+
+
+def test_an_imported_replay_command_receives_the_wrapper():
+    original = lambda *args: None
+
+    class Reviewer:
+        replay_audio = original
+
+    class Previewer:
+        replay_audio = original
+
+    wrapped = lambda *args: None
+    addon.rebind_imported([Reviewer, Previewer], "replay_audio", original, wrapped)
+
+    assert Reviewer.replay_audio is wrapped
+    assert Previewer.replay_audio is wrapped
 
 
 def test_ankiaddon_package_is_a_flat_zip_of_the_source():

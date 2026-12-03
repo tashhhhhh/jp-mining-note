@@ -4,8 +4,10 @@
 # because the card templates never require this folder.
 #
 # A manual press always stops the current clip and starts the one that was
-# pressed, from the beginning. Card-flip autoplay still follows Anki's
-# "Interrupt audio when answering" setting.
+# pressed, from the beginning. The R key, F5, and Kioku's Replay audio
+# control use Anki's replay command, and that restarts the side the same way.
+# Card-flip autoplay still follows Anki's "Interrupt audio when answering"
+# setting.
 
 from __future__ import annotations
 
@@ -66,19 +68,19 @@ def play_clicked(
         av_player.interrupt_current_audio = saved
 
 
-def rebind_imported_play_clicked(
-    modules: Any, original: Callable[..., Any], wrapped: Callable[..., Any]
+def rebind_imported(
+    modules: Any, name: str, original: Callable[..., Any], wrapped: Callable[..., Any]
 ) -> None:
-    """Point modules that already imported play_clicked_audio at the wrapper."""
+    """Point modules that already imported `name` at the wrapper."""
     for module in modules:
         if module is None:
             continue
         try:
-            current = getattr(module, "play_clicked_audio", None)
+            current = getattr(module, name, None)
         except Exception:
             continue
         if current is original:
-            module.play_clicked_audio = wrapped
+            setattr(module, name, wrapped)
 
 
 def install() -> None:
@@ -97,7 +99,27 @@ def install() -> None:
         return play_clicked(sound.av_player, _original, pycmd, card)
 
     sound.play_clicked_audio = wrapped
-    rebind_imported_play_clicked(list(sys.modules.values()), original, wrapped)
+    rebind_imported(list(sys.modules.values()), "play_clicked_audio", original, wrapped)
+    _install_replay(sound.av_player)
+
+
+def _install_replay(av_player: Any) -> None:
+    """R, F5, and Kioku's Replay audio all call aqt.reviewer.replay_audio."""
+    try:
+        import aqt.reviewer as reviewer
+    except ImportError:
+        return
+    original = getattr(reviewer, "replay_audio", None)
+    if not callable(original):
+        return
+
+    def wrapped(
+        card: Any, question_side: bool, _original: Callable[..., Any] = original
+    ) -> Any:
+        return play_clicked(av_player, _original, card, question_side)
+
+    reviewer.replay_audio = wrapped
+    rebind_imported(list(sys.modules.values()), "replay_audio", original, wrapped)
 
 
 install()
