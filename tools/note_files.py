@@ -125,6 +125,7 @@ NOTE_DATA = {
             "_icon_image_black.svg",
             "_icon_image_white.svg",
             "_jpdb.png",
+            "_jiten.png",
             "_nadeshiko.webp",
         ],
         "dynamic": [

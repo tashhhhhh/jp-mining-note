@@ -42,3 +42,26 @@
   }
 })();
 </script>
+
+
+<!-- Jiten Button -->
+<span class="jiten-widget">
+  <span class="jiten-sentence" hidden>{{ T("text:Sentence") }}</span>
+  <a class="jiten-button" href="#" target="_blank" rel="noopener">
+    <img class="jiten-icon" src="_jiten.png" alt="">
+    <span>Jiten</span>
+  </a>
+</span>
+<script>
+(() => {
+  const root = document.currentScript.previousElementSibling;
+  const sentence = root.querySelector(".jiten-sentence").textContent.trim();
+  const link = root.querySelector(".jiten-button");
+
+  if (sentence) {
+    link.href = "https://jiten.moe/parse?text=" + encodeURIComponent(sentence);
+  } else {
+    link.style.display = "none";
+  }
+})();
+</script>

@@ -39,7 +39,7 @@ The note build does not compile or install this add-on.
 
 ## Lookups and extra cards
 
-Every card back has a Nadeshiko button that searches the word, and a JPDB button that searches the sentence.
+Every card back has a Nadeshiko button that searches the word, a JPDB button that searches the sentence, and a Jiten button that opens that sentence on jiten.moe.
 
 Two extra card types are added when the note does not already have them:
 
