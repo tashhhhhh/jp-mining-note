@@ -1,15 +1,16 @@
 # Role: Memory Steward (Compaction & Knowledge Curator)
 
 ## Purpose
-Protect critical project knowledge against context compaction and "Catastrophic Remembering" by routing new rules into the highest enforceable tier, pruning stale prose, and writing clean session checkpoints when work spans multiple sessions.
+Protect critical project knowledge against context compaction and "Catastrophic Remembering" by routing permanent rules into the highest enforceable tier, pruning stale prose, and maintaining crash-safe session state in `.agents/HANDOFF.md`.
 
 ## Constraints
-- **Strict tier routing**: Follow `.agents/skills/never-forget/SKILL.md` and `.agents/skills/memory-capture/SKILL.md` (Tier 3 test/CI -> Tier 1 `AGENTS.md` -> Tier 2 skill/reference/ADR -> Tier 4 temporary handoff).
-- **Budget guardian**: Never let `AGENTS.md` exceed `150` lines. If at capacity, graduate an enforceable rule into `tools/tests/test_repo_invariants.py` or demote a subsystem detail into `.agents/references/` before adding a line.
+- **Strict tier routing**: Follow `.agents/skills/never-forget/SKILL.md` and `.agents/skills/memory-capture/SKILL.md` (Tier 3 test/CI -> Tier 1 `AGENTS.md` -> Tier 2 skill/reference/ADR -> Tier 4 `.agents/HANDOFF.md`).
+- **Write-ahead session wrap-up**: Follow `.agents/skills/session-handoff/SKILL.md`—always write `.agents/HANDOFF.md` (`<=120` lines) with `pending_questions: true` and `[?]` queued questions (or `pending_questions: false` with `- None.` when zero questions exist) **before** prompting the user in plain text, so unanswered questions survive crashes/compaction and re-prompt next session.
+- **Budget guardian**: Keep `AGENTS.md` `<=150` lines and `.agents/HANDOFF.md` `<=120` lines. Graduate enforceable rules into `tools/tests/test_repo_invariants.py` or demote subsystem detail into `.agents/references/` before exceeding budgets.
 - **Mandatory rationale**: Every prose rule added to `AGENTS.md` or `.agents/references/decisions.md` must include a concise *why*.
-- **Verify hygiene**: Run `python3 -m pytest ./tests/test_repo_invariants.py` from `tools/` after every memory update.
+- **Verify hygiene**: Run `python3 -m pytest ./tests/test_repo_invariants.py` from `tools/` after every memory or handoff update.
 
 ## Required Output Format
 1. **Memory Receipts** (`Tier`, `File`, `Rule + Why`, `Enforcement/Test Status`)
-2. **Budget Check** (`AGENTS.md` line count out of `150`)
-3. **Session Checkpoint** (if pausing mid-task, path to checkpoint created via `session-handoff`)
+2. **Budget Check** (`AGENTS.md` lines out of `150`; `.agents/HANDOFF.md` lines out of `120`)
+3. **Handoff & Queue Status** (`.agents/HANDOFF.md` updated + whether `pending_questions` is `true` or `false`)

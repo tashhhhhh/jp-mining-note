@@ -3,21 +3,72 @@
 import re
 from pathlib import Path
 
+import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 SKILL_NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 IMG_SRC_RE = re.compile(r'<img\b[^>]*\bsrc="([^"]+)"')
 AGENT_REF_RE = re.compile(r"`(\.agents/[A-Za-z0-9_./-]+)`")
+OPTIONAL_AGENT_REFS = frozenset({".agents/HANDOFF.md"})
+HANDOFF_SECTIONS = (
+    "## Do-Not-Compact Anchors",
+    "## Pending Questions (Re-prompt on Next Turn)",
+    "## Immediate Next-Session To-Do",
+    "## Active Context & Last Verified State",
+    "## Exact Resume Command",
+)
 
 
-def _parse_frontmatter(skill_md: Path) -> tuple[dict, str]:
-    text = skill_md.read_text(encoding="utf-8")
-    assert text.startswith("---\n"), f"{skill_md} must start with YAML frontmatter"
+def _parse_frontmatter(md_path_or_text: Path | str) -> tuple[dict, str]:
+    if isinstance(md_path_or_text, Path):
+        label = str(md_path_or_text)
+        text = md_path_or_text.read_text(encoding="utf-8")
+    else:
+        label = "<markdown>"
+        text = md_path_or_text
+    assert text.startswith("---\n"), f"{label} must start with YAML frontmatter"
     _, fm_text, body = text.split("---\n", 2)
     data = yaml.safe_load(fm_text)
-    assert isinstance(data, dict), f"{skill_md} frontmatter must be a mapping"
+    assert isinstance(data, dict), f"{label} frontmatter must be a mapping"
     return data, body
+
+
+def validate_handoff_markdown(text: str) -> None:
+    lines = text.splitlines()
+    assert len(lines) <= 120, f".agents/HANDOFF.md has {len(lines)} lines; keep <= 120"
+
+    fm, body = _parse_frontmatter(text)
+    for str_key in ("updated", "branch", "head"):
+        val = fm.get(str_key)
+        assert isinstance(val, str) and val.strip(), (
+            f"Missing/empty {str_key} in HANDOFF.md"
+        )
+    pending = fm.get("pending_questions")
+    assert isinstance(pending, bool), "pending_questions in HANDOFF.md must be a boolean"
+
+    matches = []
+    for heading in HANDOFF_SECTIONS:
+        match = re.search(rf"^{re.escape(heading)}\s*$", body, flags=re.MULTILINE)
+        assert match is not None, f"HANDOFF.md missing required section: {heading}"
+        matches.append(match)
+
+    positions = [m.start() for m in matches]
+    assert positions == sorted(
+        positions
+    ), "HANDOFF.md sections must stay in exact priority order"
+
+    pending_block = body[matches[1].end() : matches[2].start()]
+    queued_items = re.findall(r"^\s*-\s*\[\?\]\s+\S+", pending_block, flags=re.MULTILINE)
+
+    if pending:
+        assert queued_items, (
+            "pending_questions is true, so Pending Questions must list at least one '- [?] ...' item"
+        )
+    else:
+        assert not queued_items, (
+            "pending_questions is false, so Pending Questions must not contain unanswered '- [?] ...' items"
+        )
 
 
 def test_agents_md_exists_within_line_budget_and_not_shadowed():
@@ -33,8 +84,12 @@ def test_agents_md_local_references_exist():
     refs = sorted(set(AGENT_REF_RE.findall(text)))
     assert refs, "AGENTS.md should link to on-demand .agents/ references and skills"
     for rel in refs:
-        target = ROOT / rel.rstrip("/")
-        assert target.exists(), f"AGENTS.md references missing path: {rel}"
+        clean_rel = rel.rstrip("/")
+        target = ROOT / clean_rel
+        if clean_rel in OPTIONAL_AGENT_REFS:
+            assert target.parent.is_dir(), f"Missing parent dir for optional ref: {rel}"
+        else:
+            assert target.exists(), f"AGENTS.md references missing path: {rel}"
 
 
 def test_agent_skills_follow_open_spec():
@@ -42,7 +97,7 @@ def test_agent_skills_follow_open_spec():
     assert skills_dir.is_dir()
     skill_dirs = sorted(p for p in skills_dir.iterdir() if p.is_dir())
     names = {p.name for p in skill_dirs}
-    assert "never-forget" in names
+    assert {"never-forget", "session-handoff"} <= names
 
     for skill_dir in skill_dirs:
         skill_md = skill_dir / "SKILL.md"
@@ -58,6 +113,88 @@ def test_agent_skills_follow_open_spec():
         assert SKILL_NAME_RE.match(name), f"Invalid skill name: {name}"
         assert isinstance(desc, str) and 1 <= len(desc.strip()) <= 1024
         assert body.strip(), f"{skill_md} body must not be empty"
+
+
+def test_handoff_md_follows_bounded_schema_and_queue_contract():
+    handoff_md = ROOT / ".agents" / "HANDOFF.md"
+    if handoff_md.exists():
+        validate_handoff_markdown(handoff_md.read_text(encoding="utf-8"))
+
+
+def test_handoff_validator_enforces_schema_budget_order_and_queue():
+    queued_doc = """---
+updated: "2026-12-05"
+branch: "feat/example"
+head: "abc1234"
+pending_questions: true
+---
+# Session Handoff
+## Do-Not-Compact Anchors
+- Anchor 1
+## Pending Questions (Re-prompt on Next Turn)
+- [?] Lock rule X via never-forget?
+## Immediate Next-Session To-Do
+- [ ] Next task
+## Active Context & Last Verified State
+- Verified pytest
+## Exact Resume Command
+```bash
+git status -sb
+```
+"""
+    validate_handoff_markdown(queued_doc)
+
+    # Valid resolved state (pending_questions: false with - None.)
+    resolved_doc = queued_doc.replace(
+        "pending_questions: true", "pending_questions: false"
+    ).replace("- [?] Lock rule X via never-forget?", "- None.")
+    validate_handoff_markdown(resolved_doc)
+
+    # Mismatched flag (pending_questions: false while [?] remains) must fail
+    with pytest.raises(AssertionError):
+        validate_handoff_markdown(
+            queued_doc.replace("pending_questions: true", "pending_questions: false")
+        )
+
+    # Mismatched flag (pending_questions: true with no [?] item) must fail
+    with pytest.raises(AssertionError):
+        validate_handoff_markdown(
+            queued_doc.replace("- [?] Lock rule X via never-forget?", "- None.")
+        )
+
+    # Exceeding 120-line budget must fail
+    bloated_doc = resolved_doc + ("\n- extra line" * 120)
+    with pytest.raises(AssertionError, match="<= 120"):
+        validate_handoff_markdown(bloated_doc)
+
+    # Out-of-order sections must fail
+    reordered_doc = """---
+updated: "2026-12-05"
+branch: "feat/example"
+head: "abc1234"
+pending_questions: false
+---
+## Immediate Next-Session To-Do
+- [ ] Next task
+## Do-Not-Compact Anchors
+- Anchor 1
+## Pending Questions (Re-prompt on Next Turn)
+- None.
+## Active Context & Last Verified State
+- Verified pytest
+## Exact Resume Command
+```bash
+git status -sb
+```
+"""
+    with pytest.raises(AssertionError, match="priority order"):
+        validate_handoff_markdown(reordered_doc)
+
+    # Non-boolean pending_questions must fail
+    with pytest.raises(AssertionError, match="boolean"):
+        validate_handoff_markdown(
+            resolved_doc.replace("pending_questions: false", 'pending_questions: "no"')
+        )
 
 
 def test_agent_role_specs_exist_and_have_required_sections():

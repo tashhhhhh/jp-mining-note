@@ -34,12 +34,15 @@ Reviewed on **desktop Anki** and **Kioku** (desktop Anki in a phone webview). **
 
 - **Strict `<=150`-line budget** on this file (enforced by `tools/tests/test_repo_invariants.py`). Graduate enforceable rules into tests/CI first; put deep specs in `.agents/references/` and workflows in `.agents/skills/`.
 - **"Never forget" trigger**: When the user asks you to remember a rule permanently, invoke `.agents/skills/never-forget/SKILL.md` (do not leave durable rules only in chat).
+- **Plan in chat, not question widgets**: When planning, always present the proposed plan and numbered default/alternative choices directly in chat text first rather than sending an interactive question widget (`ask_question` modals can bug out in the UI and block the session).
+- **Session boot & compaction shield**: On Turn 1 of every session and after any context compaction or session reopen, read `.agents/HANDOFF.md` if present, print a 3-line **Resume Banner** (`Branch/HEAD`, `Do-Not-Compact Anchors`, `Next To-Do`), and if `pending_questions: true`, **re-prompt the `[?]` items under `## Pending Questions` before starting new work**. When ending/pausing a session, run `.agents/skills/session-handoff/SKILL.md`.
 - **Subagent context firewall**: Delegate broad codebase/web exploration to read-only `researcher` subagents; run a fresh-context `verifier` before opening non-trivial PRs. Prefer lean CLIs (`gh`, `git`, `pytest`, `sass`, `node`) over heavy MCP servers.
 
 ## Routing Index (Load On Demand)
 
 | Need | Path |
 |---|---|
+| Active ephemeral session state & anti-compaction anchors | `.agents/HANDOFF.md` |
 | Subsystem deep specs & full file map | `.agents/references/architecture-invariants.md` |
 | Rejected approaches & ADRs | `.agents/references/decisions.md` |
 | Multi-agent orchestration & scaling roadmap | `.agents/references/multi-agent-architecture.md` |
@@ -48,5 +51,5 @@ Reviewed on **desktop Anki** and **Kioku** (desktop Anki in a phone webview). **
 | Post-fix / post-PR memory distillation & pruning | `.agents/skills/memory-capture/SKILL.md` |
 | Card template, SCSS, override, or lookup-button edits | `.agents/skills/jpmn-card-change/SKILL.md` |
 | Audio-restart add-on edits & `.ankiaddon` packaging | `.agents/skills/jpmn-addon-release/SKILL.md` |
-| Pre-compaction / multi-session checkpointing | `.agents/skills/session-handoff/SKILL.md` |
+| End-of-session wrap-up & pre-compaction state saver | `.agents/skills/session-handoff/SKILL.md` |
 | Fresh-context PR & invariant review checklist | `.agents/skills/pr-reviewer/SKILL.md` |
