@@ -97,7 +97,7 @@ def test_agent_skills_follow_open_spec():
     assert skills_dir.is_dir()
     skill_dirs = sorted(p for p in skills_dir.iterdir() if p.is_dir())
     names = {p.name for p in skill_dirs}
-    assert {"never-forget", "session-handoff"} <= names
+    assert {"never-forget", "session-handoff", "session-resume"} <= names
 
     for skill_dir in skill_dirs:
         skill_md = skill_dir / "SKILL.md"
