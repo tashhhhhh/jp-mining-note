@@ -50,3 +50,8 @@ Append-only record of settled decisions and rejected approaches. Consult this be
 - **Date**: 2026-12-04
 - **Decision**: Use a single root `AGENTS.md` (no `CLAUDE.md` shadow file), capped at `<=150` lines and enforced in `tools/tests/test_repo_invariants.py`. Move deep specs into `.agents/references/`, repeatable procedures into `.agents/skills/*/SKILL.md`, multi-agent roles into `.agents/agents/`, and enforceable invariants into pytest + GitHub Actions CI.
 - **Why**: 2026 empirical evaluations (ETH Zurich, "Catastrophic Remembering") show bloated instruction files reduce task success and raise token cost while rules without rationale accumulate indefinitely. Separating tiers keeps always-on context lean and makes critical invariants compaction-proof.
+
+### ADR-011: Bounded `.agents/HANDOFF.md` + Write-Ahead Question Queuing (Instead of `STATE.md`)
+- **Date**: 2026-12-05
+- **Decision**: Store ephemeral session-to-session and pre-compaction state in `.agents/HANDOFF.md` (`<=120` lines, enforced by `test_repo_invariants.py`), written to disk *before* prompting the user with `pending_questions: true` so unanswered `never-forget` / critical-detail questions automatically re-prompt next session. Do not use `STATE.md`.
+- **Why**: `STATE.md` in GSD/`kata` tracks CLI-managed milestone/phase progress bars (`Phase 03/06`), whereas 2026 `session-handoff` and `before-compact` workflows pair permanent `AGENTS.md` with ephemeral `HANDOFF.md`. Write-ahead persistence ensures UI bugs, timeouts, or sudden session exits never drop state or user review questions.
