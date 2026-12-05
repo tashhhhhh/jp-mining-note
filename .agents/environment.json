@@ -1,0 +1,3 @@
+{
+  "install": "python3 -m pip install --no-input -r tools/requirements.txt && if command -v pyenv >/dev/null 2>&1; then pyenv rehash; fi && npm install -g --no-audit --no-fund sass"
+}
