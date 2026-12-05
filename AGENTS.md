@@ -1,0 +1,52 @@
+# AGENTS.md
+
+Personal fork of `Aquafina-water-bottle/jp-mining-note` (Anki Japanese sentence-mining note type).
+Reviewed on **desktop Anki** and **Kioku** (desktop Anki in a phone webview). **AnkiMobile** and **AnkiDroid** do not run this repo's Python add-on or AnkiConnect.
+
+## Commands
+
+- **Cloud Linux build & test** (run from `tools/`):
+  - `python3 make.py` — compiles `src/` + `overrides/` + SCSS into gitignored `tools/build/`
+  - `python3 -m pytest ./tests -v` — runs unit tests, `.ankiaddon` zip check, and repo invariant tests
+- **Windows PowerShell** (classic PowerShell executes pasted newlines separately; give `;`-separated one-liners from repo root, Python `3.15.2` in `.venv`, Dart Sass on `PATH`):
+  - Build & test: `Push-Location tools; ..\.venv\Scripts\python.exe make.py; ..\.venv\Scripts\python.exe -m pytest .\tests; Pop-Location`
+  - Install into open Anki (AnkiConnect `http://127.0.0.1:8765`, **never** pass `--no-backup`): `Push-Location tools; ..\.venv\Scripts\python.exe install.py --from-build --update; Pop-Location`
+- **Toolchain floor**: Python `3.12+` (never direct Windows users to 3.11.10+ source-only releases) and **Dart Sass** (`sass --version` must work; `common.scss` uses `@use "sass:math"` and `math.unit`). Do not recreate the user's Windows `.venv` unless install fails.
+
+## Load-Bearing Invariants (Rule + Why)
+
+- **Edit source, never the snapshot**: Edit `src/` or `overrides/`, build into `build/`, and install with `--from-build`. Do **not** commit `make.py --to-release` (it mixes personal CSS, compile-options comments, and `add-if-missing` folders into the upstream snapshot).
+- **Force-add new overrides**: `overrides/*` is gitignored except `.gitkeep` — `git add -f` any new file under `overrides/` or it never reaches other machines.
+- **Keep `css_folders_with_personal()` in `tools/make.py`**: Local `config/config.py` is gitignored and may be stale; this safeguard ensures `src/scss/extra/style.scss` still compiles.
+- **Sentence join (`<=850px`)**: Keep `@property --sentence-join-size` (`syntax: "<length>"`) and centering in `src/scss/responsive/style.scss` — an untyped custom property re-resolves `1em` against `font-size: 0` and collapses text to `0px`.
+- **AnkiConnect & related cards**: Never set a `Content-Type` header on card XHRs (triggers CORS preflight failures in Anki's webview). Only `kanji-hover` and `word-indicators` use `jpmnAnkiConnectReady` (`probe.js`); keep `customize-open-fields` and `check-duplicate-key` on the raw option so AnkiMobile/AnkiDroid never hang. Do not alter the settled `同`/`漢`/`読` queries.
+- **Pitch accent**: Keep both legacy (`.pitchoverline`, `.downstep`) and current AJT (`.high`, `.high_drop`) classes in `src/scss/base/common.scss` (older cards still use legacy markup). Color bold targets, not whole sentences. Fold small kana in `jpmnMoraCount` (`kifuku.js`).
+- **Audio restart add-on**: Lives in `addons/jpmn_audio_restart/` because Anki strips audio filenames before the webview sees the card. Keep it a single `__init__.py`, rebind `play_clicked_audio` and `replay_audio` across `sys.modules`, never send `stop` after `_on_done` on an idle `mpv`, never touch `PASilence`, and never gate card HTML on the add-on. Rebuild `addons/jpmn_audio_restart.ankiaddon` as a flat zip (no parent folder, no `__pycache__`).
+- **Lookup buttons**: Nadeshiko, JPDB, and Jiten live in `overrides/jp-mining-note/partials/custom_back_buttons.html` using `T("text:...")` and hide when empty. Keep icon filenames identical across the partial, `media/`, and `tools/note_files.py` (`_jiten.png`). **Never re-add KOTU** (removed intentionally).
+
+## Git, Review & Device-Claim Policy
+
+- **Branching**: Work on Conventional Branches (`feat/...`, `fix/...`, `chore/...`, or an exact name if the user gives one).
+- **Merging**: **Never merge to `master` until the user explicitly approves.** Merge with `git merge --no-ff` (never squash), commit message `merge: <what landed>` with a short body and `Co-authored-by: tashhhhhh <tashhhhhh@users.noreply.github.com>`.
+- **Device claims**: Always separate what ran here (`make.py`, `pytest`, CI) from what did not (user's desktop Anki, Kioku, AnkiMobile, AnkiDroid). Never claim device acceptance from a browser fixture.
+
+## Context, Memory & Multi-Agent Rules
+
+- **Strict `<=150`-line budget** on this file (enforced by `tools/tests/test_repo_invariants.py`). Graduate enforceable rules into tests/CI first; put deep specs in `.agents/references/` and workflows in `.agents/skills/`.
+- **"Never forget" trigger**: When the user asks you to remember a rule permanently, invoke `.agents/skills/never-forget/SKILL.md` (do not leave durable rules only in chat).
+- **Subagent context firewall**: Delegate broad codebase/web exploration to read-only `researcher` subagents; run a fresh-context `verifier` before opening non-trivial PRs. Prefer lean CLIs (`gh`, `git`, `pytest`, `sass`, `node`) over heavy MCP servers.
+
+## Routing Index (Load On Demand)
+
+| Need | Path |
+|---|---|
+| Subsystem deep specs & full file map | `.agents/references/architecture-invariants.md` |
+| Rejected approaches & ADRs | `.agents/references/decisions.md` |
+| Multi-agent orchestration & scaling roadmap | `.agents/references/multi-agent-architecture.md` |
+| Subagent role prompts (`researcher`, `implementer`, `verifier`, `memory-steward`) | `.agents/agents/` |
+| Lock a rule into durable memory ("never forget") | `.agents/skills/never-forget/SKILL.md` |
+| Post-fix / post-PR memory distillation & pruning | `.agents/skills/memory-capture/SKILL.md` |
+| Card template, SCSS, override, or lookup-button edits | `.agents/skills/jpmn-card-change/SKILL.md` |
+| Audio-restart add-on edits & `.ankiaddon` packaging | `.agents/skills/jpmn-addon-release/SKILL.md` |
+| Pre-compaction / multi-session checkpointing | `.agents/skills/session-handoff/SKILL.md` |
+| Fresh-context PR & invariant review checklist | `.agents/skills/pr-reviewer/SKILL.md` |

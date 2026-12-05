@@ -1,0 +1,41 @@
+name: Build and Test
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: tools/requirements.txt
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Python dependencies and Dart Sass
+        run: |
+          python3 -m pip install --no-input -r tools/requirements.txt
+          npm install -g --no-audit --no-fund sass
+
+      - name: Verify toolchain
+        run: |
+          python3 --version
+          node --version
+          sass --version
+
+      - name: Build note templates into build/
+        working-directory: tools
+        run: python3 make.py
+
+      - name: Run pytest suite (unit, addon zip, and repo invariants)
+        working-directory: tools
+        run: python3 -m pytest ./tests -v
