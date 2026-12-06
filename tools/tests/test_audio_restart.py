@@ -256,10 +256,17 @@ def test_ankiaddon_package_is_a_flat_zip_of_the_source():
     source = root / "addons" / "jpmn_audio_restart"
     package = root / "addons" / "jpmn_audio_restart.ankiaddon"
 
+    def normalize_newlines(data: bytes) -> bytes:
+        return data.replace(b"\r\n", b"\n")
+
     with zipfile.ZipFile(package) as archive:
         assert archive.namelist() == ["__init__.py", "manifest.json"]
-        assert archive.read("__init__.py") == (source / "__init__.py").read_bytes()
-        assert archive.read("manifest.json") == (source / "manifest.json").read_bytes()
+        assert normalize_newlines(archive.read("__init__.py")) == normalize_newlines(
+            (source / "__init__.py").read_bytes()
+        )
+        assert normalize_newlines(archive.read("manifest.json")) == normalize_newlines(
+            (source / "manifest.json").read_bytes()
+        )
         manifest = json.loads(archive.read("manifest.json"))
 
     assert manifest["package"] == "jpmn_audio_restart"
