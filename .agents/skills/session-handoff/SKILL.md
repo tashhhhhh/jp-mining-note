@@ -25,7 +25,7 @@ Inspect the conversation plus read-only git state (`git status -sb && git log -n
    - Verbatim user corrections/preferences stated in chat not yet locked into `AGENTS.md`
    - Task-scoped behavioral or governance constraints (e.g., "do not touch X until Y is tested")
 2. **Candidate Permanent Rules (`never-forget` candidates)**:
-   - Standing preferences, repo footguns, or rejected approaches that may belong permanently in Tier 3 (`pytest`), Tier 1 (`AGENTS.md`), or Tier 2 (`.agents/references/` / skills). Pair each candidate with its proposed **Tier** and **Why**.
+   - Standing preferences, repo footguns, or rejected approaches that may belong permanently in Tier 3 (automated tests), Tier 1 (`AGENTS.md`), or Tier 2 (`.agents/references/` / skills). Pair each candidate with its proposed **Tier** and **Why**.
 3. **Ambiguous Critical Details**:
    - Any high-impact assumption or unresolved choice where guessing next session would waste work.
 4. **Immediate Next-Session To-Do & Verified Ground Truth**:
@@ -35,9 +35,9 @@ Inspect the conversation plus read-only git state (`git status -sb && git log -n
 
 ## Step 2: Write-Ahead Save to `.agents/HANDOFF.md` FIRST (Crash/Timeout Safe)
 
-**CRITICAL**: Write `.agents/HANDOFF.md` (`<=120` lines, overwriting prior ephemeral state) **before** asking the user any questions. If the UI bugs out, times out, compacts, or the user closes the window immediately, 100% of state and every pending question are already safely on disk.
+**CRITICAL**: Write `.agents/HANDOFF.md` (`<=120` lines, overwriting prior ephemeral state) **before** asking the user any questions. If the UI glitches, times out, compacts, or the user closes the window immediately, 100% of state and every pending question are already safely on disk.
 
-Use this exact schema and section order (enforced by `tools/tests/test_repo_invariants.py`):
+Use this exact schema and section order (enforced by the repo's invariant tests):
 
 ```markdown
 ---
@@ -54,7 +54,7 @@ pending_questions: true # false only when zero [?] items exist below
 
 ## Pending Questions (Re-prompt on Next Turn)
 - [?] <Critical detail question OR "Lock via never-forget (Tier N): <rule> — Why: <rationale>?">
-- [?] <Git persistence (if on master): keep .agents/HANDOFF.md local on disk, or open a branch/PR?>
+- [?] <Git persistence (if on default branch): keep .agents/HANDOFF.md local on disk, or open a branch/PR?>
 
 ## Immediate Next-Session To-Do
 - [ ] <ordered actionable next step with exact commands/paths>
@@ -62,11 +62,11 @@ pending_questions: true # false only when zero [?] items exist below
 ## Active Context & Last Verified State
 - **Current focus**: <1-2 sentences>
 - **Verified here**: <exact commands + results>
-- **Not verified here**: <untested devices such as desktop Anki / Kioku / AnkiMobile>
+- **Not verified here**: <untested OSes, devices, or external integrations>
 
 ## Exact Resume Command
 ```bash
-<single copy-paste command to verify state on reopen>
+<single copy-paste read-only command to verify state on reopen>
 ```
 ```
 
@@ -75,15 +75,15 @@ pending_questions: true # false only when zero [?] items exist below
 
 ---
 
-## Step 3: Ask the User in Plain Chat Text (Never Fragile Modals)
+## Step 3: Prompt the User via Reviewable `.md` Artifact (Never Fragile Modals)
 
-After Step 2 is saved on disk, present a concise, numbered plain-text check in chat (do **not** use `ask_question` widgets, per `AGENTS.md`):
+After Step 2 is saved on disk, present a concise reviewable `.md` artifact (`RequestFeedback: true`, giving the user an "Implement"/Proceed button and inline comment replies; never use `ask_question` modals; fall back to plain numbered chat text only if artifacts are unavailable):
 
-1. **Critical details check** (if any ambiguity exists).
-2. **`never-forget` candidates**: Numbered list showing `<Rule> -> Proposed Tier + Why`, asking which numbers to lock permanently via `.agents/skills/never-forget/SKILL.md`.
+1. **Critical details check** (if any ambiguity exists, with numbered options & recommended defaults).
+2. **`never-forget` candidates**: Numbered list showing `<Rule> -> Proposed Tier + Why` and Approve/Skip choices to lock permanently via `.agents/skills/never-forget/SKILL.md`.
 3. **Git persistence choice**:
    - Note that `.agents/HANDOFF.md` is already saved locally on disk (protecting same-session reopen/compaction immediately).
-   - Ask whether to leave it local or commit & push on a branch/PR (so `master` never gets unapproved commits, while brand-new chats/tools/Windows can pull it).
+   - List options to leave it local vs. commit & push on a branch/PR (so the default branch never gets unapproved commits, while brand-new chats/machines can pull it).
 
 *If the user ends the session or cannot reply*: Do nothing else—`.agents/HANDOFF.md` already has `pending_questions: true`, so Turn 1 of the next session will automatically re-prompt these exact `[?]` items.
 
@@ -91,13 +91,11 @@ After Step 2 is saved on disk, present a concise, numbered plain-text check in c
 
 ## Step 4: Finalize When Feedback Arrives
 
-Once the user answers (either right away or on Turn 1 of the next session):
-1. Run `.agents/skills/never-forget/SKILL.md` for each approved permanent item.
-2. Update `.agents/HANDOFF.md`:
-   - Remove items from `Do-Not-Compact Anchors` that are now permanently encoded in `AGENTS.md` / `pytest` (unless still needed as immediate session context).
+Once the user answers (via artifact comments or chat, either right away or on Turn 1 of the next session):
+1. Flip `RequestFeedback: false` on any review `.md` artifact used in Step 3 so mobile clients do not re-trigger stale feedback widgets.
+2. Run `.agents/skills/never-forget/SKILL.md` for each approved permanent item.
+3. Update `.agents/HANDOFF.md`:
+   - Remove items from `Do-Not-Compact Anchors` that are now permanently encoded in `AGENTS.md` / tests (unless still needed as immediate session context).
    - Set `pending_questions: false` and replace `## Pending Questions (Re-prompt on Next Turn)` body with `- None.`.
-3. Verify schema & invariants from `tools/`:
-   ```bash
-   python3 -m pytest ./tests/test_repo_invariants.py -v
-   ```
-4. Apply the user's chosen git persistence option (keep local on disk, commit to active feature branch, or open a small handoff PR).
+4. Verify schema & invariants using the repo's invariant test command documented in `AGENTS.md`.
+5. Apply the user's chosen git persistence option (keep local on disk, commit to active feature branch, or open a small handoff PR).

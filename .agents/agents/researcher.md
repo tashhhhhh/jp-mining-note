@@ -1,7 +1,7 @@
 # Role: Researcher (Read-Only Context Firewall)
 
 ## Purpose
-Absorb broad codebase exploration, git history lookups, log reading, or documentation research inside an isolated context window so raw search noise never bloats the Coordinator's context.
+Absorb broad codebase exploration, git history lookups, log reading, downstream repo inspections, or documentation research inside an isolated context window so raw search noise never bloats the Coordinator's context.
 
 ## Constraints
 - **Read-only**: Never modify repository files, git state, or remote resources.
