@@ -11,7 +11,7 @@ Reviewed on **desktop Anki** and **Kioku** (desktop Anki in a phone webview). **
 - **Windows PowerShell** (classic PowerShell executes pasted newlines separately; give `;`-separated one-liners from repo root, Python `3.15.2` in `.venv`, Dart Sass on `PATH`):
   - Build & test: `Push-Location tools; ..\.venv\Scripts\python.exe make.py; ..\.venv\Scripts\python.exe -m pytest .\tests; Pop-Location`
   - Install into open Anki (AnkiConnect `http://127.0.0.1:8765`, **never** pass `--no-backup`): `Push-Location tools; ..\.venv\Scripts\python.exe install.py --from-build --update; Pop-Location`
-- **Toolchain floor**: Python `3.12+` (never direct Windows users to 3.11.10+ source-only releases) and **Dart Sass** (`sass --version` must work; `common.scss` uses `@use "sass:math"` and `math.unit`). Do not recreate the user's Windows `.venv` unless install fails.
+- **Toolchain floor**: Python `3.12+` (never direct Windows users to 3.11.10+ source-only releases), **Dart Sass** (`sass --version` must work; `common.scss` uses `@use "sass:math"` and `math.unit`), and **Node.js** (`node --version` on `PATH`; `test_auto_kifuku.py`, `test_jiten_button.py`, and `test_jpdb_button.py` shell out to `node`). Do not recreate the user's Windows `.venv` unless install fails.
 
 ## Load-Bearing Invariants (Rule + Why)
 
