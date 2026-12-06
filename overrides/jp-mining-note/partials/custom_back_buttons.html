@@ -24,6 +24,7 @@
 <!-- JPDB Button -->
 <span class="jpdb-widget">
   <span class="jpdb-sentence" hidden>{{ T("text:Sentence") }}</span>
+  <span class="jpdb-word" hidden>{{ T("text:Word") }}</span>
   <a class="jpdb-button" href="#" target="_blank" rel="noopener">
     <img class="jpdb-icon" src="_jpdb.png" alt="">
     <span>JPDB</span>
@@ -33,10 +34,12 @@
 (() => {
   const root = document.currentScript.previousElementSibling;
   const sentence = root.querySelector(".jpdb-sentence").textContent.trim();
+  const word = root.querySelector(".jpdb-word").textContent.trim();
+  const query = sentence || word;
   const link = root.querySelector(".jpdb-button");
 
-  if (sentence) {
-    link.href = "https://jpdb.io/search?q=" + encodeURIComponent(sentence) + "&lang=english#a";
+  if (query) {
+    link.href = "https://jpdb.io/search?q=" + encodeURIComponent(query) + "&lang=english#a";
   } else {
     link.style.display = "none";
   }
@@ -47,6 +50,7 @@
 <!-- Jiten Button -->
 <span class="jiten-widget">
   <span class="jiten-sentence" hidden>{{ T("text:Sentence") }}</span>
+  <span class="jiten-word" hidden>{{ T("text:Word") }}</span>
   <a class="jiten-button" href="#" target="_blank" rel="noopener">
     <img class="jiten-icon" src="_jiten.png" alt="">
     <span>Jiten</span>
@@ -56,10 +60,12 @@
 (() => {
   const root = document.currentScript.previousElementSibling;
   const sentence = root.querySelector(".jiten-sentence").textContent.trim();
+  const word = root.querySelector(".jiten-word").textContent.trim();
+  const query = sentence || word;
   const link = root.querySelector(".jiten-button");
 
-  if (sentence) {
-    link.href = "https://jiten.moe/parse?text=" + encodeURIComponent(sentence);
+  if (query) {
+    link.href = "https://jiten.moe/parse?text=" + encodeURIComponent(query);
   } else {
     link.style.display = "none";
   }
