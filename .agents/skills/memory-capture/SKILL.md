@@ -20,10 +20,10 @@ If nothing durable was learned, skip making noisy edits and say so.
 ## Step 2: Route Each Candidate via `never-forget`
 
 Apply the tier hierarchy from `.agents/skills/never-forget/SKILL.md`:
-1. **Can pytest/CI catch it automatically?** → Add a test to `tools/tests/test_repo_invariants.py` (or the feature's test file).
-2. **Is it a rejected approach or architectural choice?** → Append a dated `ADR-NNN` entry to `.agents/references/decisions.md`.
-3. **Is it a subsystem detail?** → Update `.agents/references/architecture-invariants.md` or the relevant `.agents/skills/<name>/SKILL.md`.
-4. **Is it truly universal across every task?** → Add 1–2 lines (with *why*) to `AGENTS.md`.
+1. **Can automated tests/CI catch it?** -> Add an assertion to the repository's invariant test suite (see `AGENTS.md` for the exact path) or feature test file.
+2. **Is it a rejected approach or architectural choice?** -> Append a dated `ADR-NNN` entry to `.agents/references/decisions.md`.
+3. **Is it a subsystem detail or procedure?** -> Update `.agents/references/architecture-invariants.md` or the relevant `.agents/skills/<name>/SKILL.md`.
+4. **Is it truly universal across every task?** -> Add 1–2 lines (with *why*) to `AGENTS.md`.
 
 ## Step 3: Prune Before Growing
 
@@ -34,8 +34,5 @@ Whenever touching `AGENTS.md`:
 
 ## Step 4: Verify
 
-Run from `tools/`:
-```bash
-python3 -m pytest ./tests/test_repo_invariants.py -v
-```
+Run the repository's invariant test command documented in `AGENTS.md` (for example, `pytest tests/test_repo_invariants.py -v`) and confirm exit code `0`.
 Summarize any updates (or confirm no durable memory changes were needed) before finishing the task.

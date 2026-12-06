@@ -20,7 +20,7 @@ Use this skill at the start of every new session (Turn 1), immediately after any
    ```
 3. **Detect drift**: Compare live `branch` and `HEAD` against `.agents/HANDOFF.md`'s YAML frontmatter (`branch`, `head`). Explicitly flag any mismatch (new commits, merged PRs, switched branch, or uncommitted files) instead of silently trusting stale metadata.
 4. **Run `## Exact Resume Command` safely**:
-   - If the command under `## Exact Resume Command` is strictly read-only (e.g., `git status`, `git log`, `pytest`), run it automatically and capture the result.
+   - If the command under `## Exact Resume Command` is strictly read-only (e.g., `git status`, `git log`, `pytest`, `cctl validate`), run it automatically and capture the result.
    - If it would mutate files, install packages, or push to git, ask the user in plain text before running it.
 
 ---
@@ -56,19 +56,17 @@ Check frontmatter `pending_questions` and `## Pending Questions (Re-prompt on Ne
 
 - **If `pending_questions: true` OR any `- [?]` bullet exists**:
   1. **STOP before starting new feature work.**
-  2. Present every `[?]` item in a clean, numbered **plain chat text** list (never use `ask_question` widgets, per `AGENTS.md`), grouped into:
-     - **A. Adjustments / Critical Details** to confirm or modify
+  2. Present every `[?]` item in a concise reviewable `.md` artifact (`RequestFeedback: true` for the "Implement"/Proceed button and inline comment replies; never use `ask_question` modals; fall back to plain numbered chat text only if artifacts are unavailable), grouped into:
+     - **A. Adjustments / Critical Details** to confirm or modify (with options & recommended defaults)
      - **B. `never-forget` Candidates** (showing proposed Tier + Why) to lock permanently or skip
      - **C. Git Persistence** (if queued: keep `.agents/HANDOFF.md` local vs. commit on branch/PR)
-  3. Ask the user which numbers to approve, adjust, or skip.
+  3. Expect the user's selections via inline comments (or chat reply).
   4. **Once the user replies**:
+     - Flip `RequestFeedback: false` on the review `.md` artifact so mobile clients do not re-trigger stale widgets.
      - Run `.agents/skills/never-forget/SKILL.md` for every approved permanent rule (emitting Memory Receipts).
      - Apply any approved adjustments to `.agents/HANDOFF.md` (`Do-Not-Compact Anchors`, `Immediate Next-Session To-Do`, etc.).
      - Update `.agents/HANDOFF.md` frontmatter (`updated`, live `branch`, live `head`, `pending_questions: false`) and replace `## Pending Questions (Re-prompt on Next Turn)` body with `- None.`.
-     - Verify budgets and queue consistency from `tools/`:
-       ```bash
-       python3 -m pytest ./tests/test_repo_invariants.py -v
-       ```
+     - Verify budgets and queue consistency using the repo's invariant test command documented in `AGENTS.md`.
      - Apply the user's chosen git persistence option (keep local on disk, commit to active feature branch, or open a small handoff PR).
 
 ---

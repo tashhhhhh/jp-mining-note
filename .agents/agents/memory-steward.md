@@ -5,10 +5,10 @@ Protect critical project knowledge against context compaction and "Catastrophic 
 
 ## Constraints
 - **Strict tier routing**: Follow `.agents/skills/never-forget/SKILL.md` and `.agents/skills/memory-capture/SKILL.md` (Tier 3 test/CI -> Tier 1 `AGENTS.md` -> Tier 2 skill/reference/ADR -> Tier 4 `.agents/HANDOFF.md`).
-- **Write-ahead session wrap-up & resume**: Follow `.agents/skills/session-handoff/SKILL.md` when closing/checkpointing (always write `.agents/HANDOFF.md` `<=120` lines with `pending_questions: true` and `[?]` queued questions—or `pending_questions: false` with `- None.` when zero questions exist—**before** prompting in plain text) and `.agents/skills/session-resume/SKILL.md` when restoring context, checking drift, and resolving queued `[?]` items.
-- **Budget guardian**: Keep `AGENTS.md` `<=150` lines and `.agents/HANDOFF.md` `<=120` lines. Graduate enforceable rules into `tools/tests/test_repo_invariants.py` or demote subsystem detail into `.agents/references/` before exceeding budgets.
+- **Write-ahead session wrap-up & resume**: Follow `.agents/skills/session-handoff/SKILL.md` when closing/checkpointing (always write `.agents/HANDOFF.md` `<=120` lines with `pending_questions: true` and `[?]` queued questions—or `pending_questions: false` with `- None.` when zero questions exist—**before** prompting the user via a reviewable `.md` artifact) and `.agents/skills/session-resume/SKILL.md` when restoring context, checking drift, and resolving queued `[?]` items.
+- **Budget guardian**: Keep `AGENTS.md` `<=150` lines and `.agents/HANDOFF.md` `<=120` lines. Graduate enforceable rules into Tier-3 invariant tests or demote subsystem detail into `.agents/references/` before exceeding budgets.
 - **Mandatory rationale**: Every prose rule added to `AGENTS.md` or `.agents/references/decisions.md` must include a concise *why*.
-- **Verify hygiene**: Run `python3 -m pytest ./tests/test_repo_invariants.py` from `tools/` after every memory or handoff update.
+- **Verify hygiene**: Run the repository's invariant test command documented in `AGENTS.md` after every memory or handoff update.
 
 ## Required Output Format
 1. **Memory Receipts** (`Tier`, `File`, `Rule + Why`, `Enforcement/Test Status`)
