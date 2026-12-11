@@ -75,9 +75,9 @@ pending_questions: true # false only when zero [?] items exist below
 
 ---
 
-## Step 3: Prompt the User via Reviewable `.md` Artifact (Never Fragile Modals)
+## Step 3: Prompt the User for Feedback
 
-After Step 2 is saved on disk, present a concise reviewable `.md` artifact (`RequestFeedback: true`, giving the user an "Implement"/Proceed button and inline comment replies; never use `ask_question` modals; fall back to plain numbered chat text only if artifacts are unavailable):
+After Step 2 is saved on disk, present a concise review following your global user-prompting preferences (e.g., `~/.gemini/AGENTS.md`, falling back to numbered chat text if review artifacts are unavailable):
 
 1. **Critical details check** (if any ambiguity exists, with numbered options & recommended defaults).
 2. **`never-forget` candidates**: Numbered list showing `<Rule> -> Proposed Tier + Why` and Approve/Skip choices to lock permanently via `.agents/skills/never-forget/SKILL.md`.
@@ -91,8 +91,8 @@ After Step 2 is saved on disk, present a concise reviewable `.md` artifact (`Req
 
 ## Step 4: Finalize When Feedback Arrives
 
-Once the user answers (via artifact comments or chat, either right away or on Turn 1 of the next session):
-1. Flip `RequestFeedback: false` on any review `.md` artifact used in Step 3 so mobile clients do not re-trigger stale feedback widgets.
+Once the user answers (either right away or on Turn 1 of the next session):
+1. Clear any open feedback state per global UI preferences.
 2. Run `.agents/skills/never-forget/SKILL.md` for each approved permanent item.
 3. Update `.agents/HANDOFF.md`:
    - Remove items from `Do-Not-Compact Anchors` that are now permanently encoded in `AGENTS.md` / tests (unless still needed as immediate session context).
