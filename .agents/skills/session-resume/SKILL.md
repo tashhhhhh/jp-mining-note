@@ -56,13 +56,13 @@ Check frontmatter `pending_questions` and `## Pending Questions (Re-prompt on Ne
 
 - **If `pending_questions: true` OR any `- [?]` bullet exists**:
   1. **STOP before starting new feature work.**
-  2. Present every `[?]` item in a concise reviewable `.md` artifact (`RequestFeedback: true` for the "Implement"/Proceed button and inline comment replies; never use `ask_question` modals; fall back to plain numbered chat text only if artifacts are unavailable), grouped into:
+  2. Present every `[?]` item following your global user-prompting preferences (e.g., `~/.gemini/AGENTS.md`, falling back to numbered chat text if review artifacts are unavailable), grouped into:
      - **A. Adjustments / Critical Details** to confirm or modify (with options & recommended defaults)
-     - **B. `never-forget` Candidates** (showing proposed Tier + Why) to lock permanently or skip
+     - **B. `never-forget` Candidates** (showing proposed Scope/Tier + Why) to lock permanently or skip
      - **C. Git Persistence** (if queued: keep `.agents/HANDOFF.md` local vs. commit on branch/PR)
-  3. Expect the user's selections via inline comments (or chat reply).
+  3. Expect the user's selections via their reply or inline review comments.
   4. **Once the user replies**:
-     - Flip `RequestFeedback: false` on the review `.md` artifact so mobile clients do not re-trigger stale widgets.
+     - Clear any open feedback state per global UI preferences.
      - Run `.agents/skills/never-forget/SKILL.md` for every approved permanent rule (emitting Memory Receipts).
      - Apply any approved adjustments to `.agents/HANDOFF.md` (`Do-Not-Compact Anchors`, `Immediate Next-Session To-Do`, etc.).
      - Update `.agents/HANDOFF.md` frontmatter (`updated`, live `branch`, live `head`, `pending_questions: false`) and replace `## Pending Questions (Re-prompt on Next Turn)` body with `- None.`.
