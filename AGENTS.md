@@ -32,11 +32,13 @@ Reviewed on **desktop Anki** and **Kioku** (desktop Anki in a phone webview). **
 
 ## Context, Memory & Multi-Agent Rules
 
-- **Strict `<=150`-line budget** on this file (enforced by `tools/tests/test_repo_invariants.py`). Graduate enforceable rules into tests/CI first; put deep specs in `.agents/references/` and workflows in `.agents/skills/`.
-- **"Never forget" trigger**: When the user asks you to remember a rule permanently, invoke `.agents/skills/never-forget/SKILL.md` (do not leave durable rules only in chat).
 - **Plan in chat, not question widgets**: When planning, always present the proposed plan and numbered default/alternative choices directly in chat text first rather than sending an interactive question widget (`ask_question` modals can bug out in the UI and block the session). Always flip `requestFeedback: false` on completed/approved plan artifacts so mobile clients do not keep popping up stale feedback widgets.
 - **Cloud startup network**: Keep Turbo mode enabled (or allowlist `pypi.org`, `files.pythonhosted.org`, `registry.npmjs.org`) so `.agents/environment.json` does not fail DNS resolution on cold start in fresh cloud VMs.
-- **Session boot & compaction shield**: On Turn 1 of every session and after any context compaction or session reopen, invoke `.agents/skills/session-resume/SKILL.md` (reads `.agents/HANDOFF.md`, checks drift, prints the 3-line Resume Banner, and gates new work on resolving any queued `[?]` items if `pending_questions: true`). When ending/pausing a session, run `.agents/skills/session-handoff/SKILL.md`.
+<!-- control-center:fragment id="memory-and-compaction" version="2" -->
+- **Strict `<=150`-line budget** on `AGENTS.md` (no `CLAUDE.md` shadow file). Graduate enforceable rules into automated invariant tests first; put deep specs in `.agents/references/` and workflows in `.agents/skills/`.
+- **"Never forget" trigger**: When the user asks to remember a rule permanently, invoke `.agents/skills/never-forget/SKILL.md` (never leave durable rules only in chat).
+- **Session handoff & on-demand resume**: Before ending/pausing a session, run `.agents/skills/session-handoff/SKILL.md` (write-ahead `.agents/HANDOFF.md` `<=120` lines). Do NOT auto-run `.agents/skills/session-resume/SKILL.md` on Turn 1 or session start; invoke it only when the user explicitly runs `/session-resume` or asks to resume/restore a prior session.
+<!-- /control-center:fragment -->
 - **Subagent context firewall**: Delegate broad codebase/web exploration to read-only `researcher` subagents; run a fresh-context `verifier` before opening non-trivial PRs. Prefer lean CLIs (`gh`, `git`, `pytest`, `sass`, `node`) over heavy MCP servers.
 
 ## Routing Index (Load On Demand)
@@ -53,5 +55,5 @@ Reviewed on **desktop Anki** and **Kioku** (desktop Anki in a phone webview). **
 | Card template, SCSS, override, or lookup-button edits | `.agents/skills/jpmn-card-change/SKILL.md` |
 | Audio-restart add-on edits & `.ankiaddon` packaging | `.agents/skills/jpmn-addon-release/SKILL.md` |
 | End-of-session wrap-up & pre-compaction state saver | `.agents/skills/session-handoff/SKILL.md` |
-| Session boot, drift check, anchor restore & queued question triage | `.agents/skills/session-resume/SKILL.md` |
+| On-demand session restore, drift check, anchor restore & queued question triage | `.agents/skills/session-resume/SKILL.md` |
 | Fresh-context PR & invariant review checklist | `.agents/skills/pr-reviewer/SKILL.md` |
