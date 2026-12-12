@@ -1,11 +1,11 @@
 ---
 name: session-resume
-description: Counterpart to session-handoff that restores saved context from .agents/HANDOFF.md, checks live git drift, re-hydrates Do-Not-Compact anchors, prints a 3-line Resume Banner, and gates new work on resolving queued adjustments and never-forget candidates. Use on Turn 1 of every session, after context compaction or session reopen, or whenever the user runs "/session-resume" or says "resume", "restore session", "pick up", or "where did we leave off".
+description: On-demand counterpart to session-handoff that restores saved context from .agents/HANDOFF.md, checks live git drift, re-hydrates Do-Not-Compact anchors, prints a 3-line Resume Banner, and gates new work on resolving queued adjustments and never-forget candidates. Use only when the user runs "/session-resume" or explicitly asks to "resume", "restore session", "pick up", or asks "where did we leave off".
 ---
 
 # Session Resume & Context Restoration
 
-Use this skill at the start of every new session (Turn 1), immediately after any context compaction or session reopen, or whenever the user runs `/session-resume` or asks to pick up where the last session left off.
+Use this skill only when the user explicitly runs `/session-resume` or asks to resume, restore a session, pick up a prior session, or asks where they left off. Do not run it automatically at session start, after context compaction, or when reopening a session.
 
 ---
 
@@ -75,4 +75,4 @@ Check frontmatter `pending_questions` and `## Pending Questions (Re-prompt on Ne
 
 Once `pending_questions` is `false` (either immediately or after Step 4 completes):
 - Ask in one concise plain-text line whether to start on item 1 of `## Immediate Next-Session To-Do` or pivot to another task.
-- If the user already gave a specific task in their Turn 1 message (and `pending_questions` is `false`), proceed directly with that task right after printing the 3-line Resume Banner.
+- If the user included a specific task alongside their explicit resume request and `pending_questions` is `false`, proceed directly after the Resume Banner.
