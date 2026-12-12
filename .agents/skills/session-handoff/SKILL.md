@@ -85,13 +85,13 @@ After Step 2 is saved on disk, present a concise review following your global us
    - Note that `.agents/HANDOFF.md` is already saved locally on disk (protecting same-session reopen/compaction immediately).
    - List options to leave it local vs. commit & push on a branch/PR (so the default branch never gets unapproved commits, while brand-new chats/machines can pull it).
 
-*If the user ends the session or cannot reply*: Do nothing else—`.agents/HANDOFF.md` already has `pending_questions: true`, so Turn 1 of the next session will automatically re-prompt these exact `[?]` items.
+*If the user ends the session or cannot reply*: Do nothing else—`.agents/HANDOFF.md` already has `pending_questions: true`, so these exact `[?]` items will be re-prompted the next time the user explicitly runs `/session-resume`.
 
 ---
 
 ## Step 4: Finalize When Feedback Arrives
 
-Once the user answers (either right away or on Turn 1 of the next session):
+Once the user answers (either right away or the next time they explicitly run `/session-resume`):
 1. Clear any open feedback state per global UI preferences.
 2. Run `.agents/skills/never-forget/SKILL.md` for each approved permanent item.
 3. Update `.agents/HANDOFF.md`:
